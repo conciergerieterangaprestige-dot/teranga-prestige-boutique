@@ -2110,32 +2110,27 @@ introEl.addEventListener("pointerup", function(e){
   lastIntroTap = now;
 });
 /* Le geste de la Maison, sur le logo en haut à gauche :
-   - CINQ appuis espacés chacun d'au moins une seconde ouvrent le
-     back office. La fenêtre est volontairement large — de 1 à 4
-     secondes entre deux appuis — pour que le geste réussisse au
-     rythme naturel de la main, sans chronomètre : l'ancienne
-     version exigeait des appuis entre 1,0 et 1,5 s exactement,
-     et la vidéo d'intro, relancée dès 1,5 s d'attente, recouvrait
-     le logo avant le cinquième appui — le geste ne pouvait
-     pratiquement jamais aboutir ;
-   - un appui TROP RAPIDE (moins d'une seconde après le précédent)
-     est simplement ignoré : il ne casse pas la séquence en cours,
-     il ne compte pas — seuls les appuis posés, espacés, comptent ;
-   - un appui réellement seul relance la vidéo d'intro, mais
-     seulement après 4 secondes pleines sans nouvel appui : tant
-     que la séquence peut encore se compléter, la vidéo attend —
-     elle ne recouvre jamais le logo au milieu du geste ;
-   - la séquence s'oublie d'elle-même après 20 secondes.
+   - CINQ appuis consécutifs sur le logo ouvrent le back office —
+     à n'importe quel rythme : rapides enchaînés ou posés, espacés
+     jusqu'à 4 secondes, TOUS les appuis comptent. (L'ancienne
+     version ignorait tout appui survenant moins d'une seconde
+     après le précédent : cinq appuis consécutifs normaux, à
+     200–400 ms d'intervalle, n'en comptaient qu'un seul — le
+     geste ne pouvait jamais aboutir.)
+   - la séquence repart de zéro si plus de 4 secondes s'écoulent
+     entre deux appuis ;
+   - un appui qui ne mène pas au cinquième relance la vidéo
+     d'intro, mais seulement 4 secondes après le DERNIER appui :
+     tant que la séquence peut encore se compléter, la vidéo
+     attend — elle ne recouvre jamais le logo au milieu du geste.
    Aucun client ne peut tomber dessus par hasard, et rien, nulle
    part dans la boutique, ne signale cette entrée. */
 var boTapCount = 0;
 var boTapLast = null;
 var boIntroTimer = null;
-var boForgetTimer = null;
 function boResetTaps(){
   boTapCount = 0;
   boTapLast = null;
-  if (boForgetTimer){ clearTimeout(boForgetTimer); boForgetTimer = null; }
 }
 function launchIntro(){
   boIntroTimer = null;
@@ -2148,22 +2143,16 @@ function launchIntro(){
 }
 document.getElementById("brand").addEventListener("click", function(){
   var now = Date.now();
-  var gap = boTapLast === null ? null : now - boTapLast;
-  if (gap !== null && gap < 1000){
-    /* Appui trop rapide : ignoré. La séquence en cours — et le
-       lancement de vidéo en attente, s'il y en a un — restent
-       exactement comme ils étaient. */
-    return;
-  }
+  /* Plus de 4 secondes depuis le dernier appui : la séquence
+     précédente est terminée, on repart de zéro. En deçà, chaque
+     appui compte, quel que soit son rythme. */
+  if (boTapLast !== null && now - boTapLast > 4000) boResetTaps();
   boTapCount++;
   boTapLast = now;
   /* La vidéo attend la fin de la fenêtre du geste : elle ne se
-     relance que si aucun appui espacé ne suit pendant 4 secondes. */
+     relance que 4 secondes après le dernier appui. */
   if (boIntroTimer) clearTimeout(boIntroTimer);
   boIntroTimer = setTimeout(launchIntro, 4000);
-  /* La séquence s'oublie après 20 secondes sans appui compté. */
-  if (boForgetTimer) clearTimeout(boForgetTimer);
-  boForgetTimer = setTimeout(function(){ boForgetTimer = null; boResetTaps(); }, 20000);
   if (boTapCount >= 5){
     if (boIntroTimer){ clearTimeout(boIntroTimer); boIntroTimer = null; }
     boResetTaps();
@@ -2672,9 +2661,9 @@ refreshNav();
 <script>
 "use strict";
 /* ================= BACK OFFICE — édition de CETTE boutique =================
-   Ouvert uniquement par le geste de la Maison : cinq appuis espacés
-   d'au moins une seconde sur le logo en haut à gauche (voir le
-   branchement sur #brand). Aucun bouton, aucun lien, aucune mention
+   Ouvert uniquement par le geste de la Maison : cinq appuis
+   consécutifs, à n'importe quel rythme, sur le logo en haut à
+   gauche (voir le branchement sur #brand). Aucun bouton, aucun lien, aucune mention
    dans la boutique n'y mène.
 
    L'édition est réadaptée à la structure propre de cette version —
