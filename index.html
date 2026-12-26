@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr" data-tp-build="2026-12-26-v27-geste-logo-video-centree">
+<html lang="fr" data-tp-build="2026-12-26-v28-texte-blanc-contour-noir">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -879,6 +879,82 @@
       .bo-thumb img{ width:100%; height:5.2rem; object-fit:cover; display:block; }
       .bo-thumb span{ display:block; font-size:.68rem; font-weight:700; padding:.4rem .5rem; word-break:break-all; line-height:1.35; }
       .bo-thumb:hover, .bo-thumb:focus-visible{ border-color:var(--gold); }
+    </style>
+    <style>
+      /* Contour noir autour du texte blanc / champagne — pour faire
+         ressortir l'écriture sur le doré et sur les photos.
+         Ombre portée en 8 directions = liseré noir net tout autour
+         de chaque lettre, plus une ombre douce pour le relief. */
+      body,
+      .room-head h2, .room-head p,
+      .brand b, .brand span,
+      .c-name, .c-ped .body span,
+      .nav-current .salon-name, .hint,
+      .sheet-body h3, .sheet-body p.desc,
+      .q-head h3, .q-head p,
+      #catalogue h2, #catalogue .cat-sub,
+      .palace-hero h2, .palace-hero p,
+      .card b, .card .pr, .card .cb,
+      .world-card b, .world-card .pr, .world-card .cb,
+      .palace-card b, .palace-card p, .palace-card .quartier,
+      .menu-item b, .menu-item span,
+      .dlg-head .who b, .dlg-head .who span, .dlg-say, .dlg-choice,
+      .step b, .step p, .step .num,
+      .engage li, .engage li b,
+      .faq summary, .faq details p,
+      .need-chip b, .need-chip span,
+      .sent-box h3, .sent-box p,
+      .world-body h3, .world-body p.desc,
+      .incl-list li, .opt-item .t b, .opt-item .t span, .opt-item .pr, .opt-item .t .supp,
+      .est-result .amount, .est-result .meta,
+      .field label, .cat-tag, .opt-block h4, .q-group h4,
+      .stat b, .stat span,
+      .contact-band h2, .contact-band p, .site-foot,
+      .hud-btn, .guide-hit .t b, .guide-hit .t span, .guide-hit .pr,
+      .bo-head h2, .bo-head p, .bo-card h3, .bo-sub, .bo-note, .bo-tab, .bo-chip,
+      #bubble .bb, #bubble .bb b,
+      #intro-play b, #intro-play span, #intro-skip, #intro-close,
+      .toast, .clause, .opt-note, .err, .cat-lock, .cat-lock b,
+      .reception-band h2, .reception-band p,
+      .sheet-x, .nav-arrow, .dlg-x, .bo-x,
+      h1, h2, h3, h4, p, li, label, summary {
+        text-shadow:
+          -1px -1px 0 #000,
+           1px -1px 0 #000,
+          -1px  1px 0 #000,
+           1px  1px 0 #000,
+           0   -1px 0 #000,
+           0    1px 0 #000,
+          -1px  0   0 #000,
+           1px  0   0 #000,
+           0 2px 10px rgba(0,0,0,.9) !important;
+      }
+      /* Grands titres : liseré renforcé pour rester lisible sur photo claire */
+      .room-head h2, .sheet-body h3, .world-body h3, .q-head h3,
+      #catalogue h2, .palace-hero h2, .brand b, #intro-play b {
+        -webkit-text-stroke: .7px #000;
+        paint-order: stroke fill;
+      }
+      .c-name, .nav-current .salon-name, .hint, .cat-tag {
+        -webkit-text-stroke: .45px #000;
+        paint-order: stroke fill;
+      }
+      /* Texte sombre sur fond doré : aucun contour, il est déjà contrasté */
+      .hud-btn.gold, .hud-btn.gold *,
+      .btn-gold, .btn-gold *,
+      .salons-btn, .dlg-choice.wa, .dlg-choice.wa::before,
+      .sheet-hero .price-badge, .world-hero .w-badge,
+      .hud-btn .count, .hud-btn.gold .count,
+      .bo-tab.on, .est-result .amount {
+        -webkit-text-stroke: 0 !important;
+      }
+      .hud-btn.gold, .btn-gold, .salons-btn, .dlg-choice.wa,
+      .sheet-hero .price-badge, .world-hero .w-badge,
+      .hud-btn .count, .bo-tab.on {
+        text-shadow: none !important;
+      }
+      /* Champs de saisie : texte net sans contour pour la frappe */
+      input, select, textarea { text-shadow: none !important; -webkit-text-stroke: 0 !important; }
     </style>
   </head>
   <body>
