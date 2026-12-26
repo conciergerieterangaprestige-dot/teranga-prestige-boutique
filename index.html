@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr" data-tp-build="2026-12-26-v26-intro-differee-1s5">
+<html lang="fr" data-tp-build="2026-12-26-v27-geste-logo-video-centree">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -298,7 +298,16 @@
         display:flex; align-items:center; justify-content:center;
       }
       #intro[hidden]{ display:none; }
-      #intro video{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; background:#000; }
+      /* La vidéo d'intro est un film vertical (720 × 1280) dont le
+         titre « TERANGA PRESTIGE » court d'un bord à l'autre du
+         cadre. En object-fit:cover, tout écran plus « carré » que
+         le film rognait les côtés — le titre perdait ses premières
+         et dernières lettres — et tout écran large le recadrait en
+         hauteur. En object-fit:contain, le cadre entier du film
+         est toujours visible, parfaitement centré, sur téléphone,
+         tablette et ordinateur ; les bandes libres sont noires,
+         comme le fond propre du film, donc invisibles. */
+      #intro video{ position:absolute; inset:0; width:100%; height:100%; object-fit:contain; object-position:center; background:#000; }
       #intro .veil{ position:absolute; inset:0; background:radial-gradient(ellipse at center, rgba(0,0,0,.12), rgba(0,0,0,.55)); }
       #intro-play{
         position:relative; z-index:3; display:flex; flex-direction:column; align-items:center; gap:.9rem;
@@ -322,6 +331,48 @@
         bottom:calc(1rem + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
         background:rgba(10,10,12,.7); border:1px solid var(--line); color:var(--champagne);
         border-radius:999px; padding:.55rem 1.05rem; font-weight:700; font-size:.82rem;
+      }
+
+      /* ---------- Adaptatif : téléphone, tablette, ordinateur ----------
+         Trois tailles d'écran, une seule boutique : sur petit
+         téléphone, l'en-tête se resserre pour que le nom de la
+         Maison et le bouton Menu tiennent côte à côte sans jamais
+         déborder, le bouton Play de l'intro et son titre se
+         réduisent, et les formulaires passent en une colonne ; en
+         paysage court (téléphone tourné), les salons perdent leur
+         hauteur minimale forcée — qui dépassait l'écran et coupait
+         les comptoirs — et le concierge rapetisse pour rester
+         posé au sol ; la tablette reçoit des comptoirs
+         intermédiaires. Aucun défilement horizontal, à aucune
+         taille. */
+      @media (max-width:480px){
+        .brand{ padding:.4rem .55rem; gap:.45rem; }
+        .brand img.brand-logo{ width:2rem; height:2rem; }
+        .brand b{ font-size:.98rem; letter-spacing:.1em; }
+        .hud-btn{ padding:.45rem .65rem; font-size:.76rem; }
+        .hud-menu{ min-width:min(14rem, calc(100vw - 1.4rem)); }
+        #intro-play .ring{ width:5.2rem; height:5.2rem; }
+        #intro-play b{ font-size:1.12rem; letter-spacing:.16em; text-align:center; padding:0 .8rem; }
+        #intro-play span{ letter-spacing:.3em; }
+        .room-head{ padding-top:calc(4.6rem + env(safe-area-inset-top, 0px)); }
+        .room-head h2{ font-size:clamp(1.9rem, 9vw, 2.6rem); }
+        .est-grid, .q-fields{ grid-template-columns:1fr; }
+        .est-grid .full, .q-fields .full{ grid-column:auto; }
+        .sheet-hero img{ height:10.5rem; }
+      }
+      @media (min-width:481px) and (max-width:1024px){
+        .comptoir{ width:10.8rem; height:18rem; }
+        .room-head{ max-width:38rem; }
+      }
+      @media (max-height:480px) and (orientation:landscape){
+        :root{ --conc-h: clamp(7rem, 38dvh, 10rem); }
+        .room{ min-height:0; }
+        .room-head{ padding-top:calc(4.1rem + env(safe-area-inset-top, 0px)); }
+        .room-head h2{ font-size:clamp(1.7rem, 5.5vw, 2.6rem); }
+        .room-head p{ font-size:.85rem; }
+        .floor{ padding-bottom:calc(4.4rem + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
+        #concierge-fig{ bottom:calc(3.8rem + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
+        .hint{ display:none; }
       }
 
       /* ---------- Projected windows ---------- */
@@ -2059,24 +2110,36 @@ introEl.addEventListener("pointerup", function(e){
   lastIntroTap = now;
 });
 /* Le geste de la Maison, sur le logo en haut à gauche :
-   - un appui simple relance la vidéo d'intro, comme toujours — mais
-     seulement après une inaction d'une seconde et demie : l'appui ne
-     lance rien tout de suite, il attend. Si un nouvel appui arrive
-     pendant ce délai, il compte pour la séquence au lieu de lancer
-     la vidéo ;
-   - CINQ appuis espacés d'au moins une seconde chacun ouvrent le
-     back office (le cinquième ne relance pas la vidéo : il ouvre
-     l'édition). Un appui trop rapide (moins d'une seconde après le
-     précédent) recommence la séquence à zéro — aucun client ne peut
-     tomber dessus par hasard, et rien, nulle part dans la boutique,
-     ne signale cette entrée. */
+   - CINQ appuis espacés chacun d'au moins une seconde ouvrent le
+     back office. La fenêtre est volontairement large — de 1 à 4
+     secondes entre deux appuis — pour que le geste réussisse au
+     rythme naturel de la main, sans chronomètre : l'ancienne
+     version exigeait des appuis entre 1,0 et 1,5 s exactement,
+     et la vidéo d'intro, relancée dès 1,5 s d'attente, recouvrait
+     le logo avant le cinquième appui — le geste ne pouvait
+     pratiquement jamais aboutir ;
+   - un appui TROP RAPIDE (moins d'une seconde après le précédent)
+     est simplement ignoré : il ne casse pas la séquence en cours,
+     il ne compte pas — seuls les appuis posés, espacés, comptent ;
+   - un appui réellement seul relance la vidéo d'intro, mais
+     seulement après 4 secondes pleines sans nouvel appui : tant
+     que la séquence peut encore se compléter, la vidéo attend —
+     elle ne recouvre jamais le logo au milieu du geste ;
+   - la séquence s'oublie d'elle-même après 20 secondes.
+   Aucun client ne peut tomber dessus par hasard, et rien, nulle
+   part dans la boutique, ne signale cette entrée. */
 var boTapCount = 0;
 var boTapLast = null;
 var boIntroTimer = null;
-function launchIntro(){
-  boIntroTimer = null;
+var boForgetTimer = null;
+function boResetTaps(){
   boTapCount = 0;
   boTapLast = null;
+  if (boForgetTimer){ clearTimeout(boForgetTimer); boForgetTimer = null; }
+}
+function launchIntro(){
+  boIntroTimer = null;
+  boResetTaps();
   introEl.hidden = false;
   try { introVideo.currentTime = 0; } catch(e){}
   showIntroPlay();
@@ -2085,23 +2148,27 @@ function launchIntro(){
 }
 document.getElementById("brand").addEventListener("click", function(){
   var now = Date.now();
-  var gap = boTapLast === null ? 0 : now - boTapLast;
-  if (gap >= 1000) boTapCount++;
-  else boTapCount = 1;
-  boTapLast = now;
-  if (boTapCount >= 5){
-    boTapCount = 0;
-    boTapLast = null;
-    if (boIntroTimer){ clearTimeout(boIntroTimer); boIntroTimer = null; }
-    if (window.__tpOpenBackOffice) window.__tpOpenBackOffice();
+  var gap = boTapLast === null ? null : now - boTapLast;
+  if (gap !== null && gap < 1000){
+    /* Appui trop rapide : ignoré. La séquence en cours — et le
+       lancement de vidéo en attente, s'il y en a un — restent
+       exactement comme ils étaient. */
     return;
   }
-  /* Pas de vidéo immédiate : on attend 1,5 s d'inaction. Un nouvel
-     appui pendant ce délai annule le lancement en attente et compte
-     pour la séquence ; un appui réellement seul finit par relancer
-     l'intro, après ce délai. */
+  boTapCount++;
+  boTapLast = now;
+  /* La vidéo attend la fin de la fenêtre du geste : elle ne se
+     relance que si aucun appui espacé ne suit pendant 4 secondes. */
   if (boIntroTimer) clearTimeout(boIntroTimer);
-  boIntroTimer = setTimeout(launchIntro, 1500);
+  boIntroTimer = setTimeout(launchIntro, 4000);
+  /* La séquence s'oublie après 20 secondes sans appui compté. */
+  if (boForgetTimer) clearTimeout(boForgetTimer);
+  boForgetTimer = setTimeout(function(){ boForgetTimer = null; boResetTaps(); }, 20000);
+  if (boTapCount >= 5){
+    if (boIntroTimer){ clearTimeout(boIntroTimer); boIntroTimer = null; }
+    boResetTaps();
+    if (window.__tpOpenBackOffice) window.__tpOpenBackOffice();
+  }
 });
 
 /* ================= Visite guidée plein écran =================
@@ -2754,7 +2821,7 @@ function boOpenPicker(cb){
     var b = boEl2("button", "bo-thumb"); b.type = "button";
     var img = boEl2("img"); img.src = p; img.alt = ""; img.loading = "lazy";
     b.appendChild(img);
-    b.appendChild(boEl2("span", null, p.replace("", "")));
+    b.appendChild(boEl2("span", null, p.replace("assets/", "")));
     b.addEventListener("click", function(){
       boPickerEl.hidden = true;
       if (boPickerCb) boPickerCb(p);
