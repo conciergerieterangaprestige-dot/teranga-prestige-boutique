@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr" data-tp-build="2026-12-27-v41-conversion-autonome">
+<html lang="fr" data-tp-build="2026-12-27-v42-coherence-sans-barre">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -1219,51 +1219,13 @@
       }
     </style>
     <style>
-      /* ---------- Conversion autonome (v41) ----------
-         Le site travaille seul : une barre d'action toujours à portée
-         de pouce, un parcours qui compose le séjour en deux touchers,
-         une suggestion d'association par fiche, et le concierge qui
-         relance en douceur. Rien d'autre : pas de badge, pas de bande
-         en double — l'action, au bon moment, au bon endroit. */
-
-      /* Barre d'action permanente : au-dessus de la navigation,
-         décalée à droite du concierge sur téléphone, centrée ensuite.
-         Deux états seulement — composer (rien choisi) ou envoyer
-         (une demande existe) — et elle s'efface dès qu'une fenêtre
-         s'ouvre, pour ne jamais gêner un parcours en cours. */
-      #cbar{
-        position:fixed; z-index:19;
-        left:calc(var(--conc-h) * .315 + 1.15rem); right:.7rem;
-        bottom:calc(4.45rem + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
-        display:flex; align-items:center; gap:.6rem;
-        background:rgba(9,9,12,.9); border:1px solid var(--line); border-radius:999px;
-        padding:.42rem .45rem .42rem .95rem; backdrop-filter:blur(8px);
-        box-shadow:0 14px 34px rgba(0,0,0,.55), 0 0 16px rgba(201,164,92,.16);
-        opacity:0; transform:translateY(10px); pointer-events:none;
-        transition:opacity .35s ease, transform .35s cubic-bezier(.22,.9,.3,1);
-      }
-      #cbar.on{ opacity:1; transform:none; pointer-events:auto; }
-      @media (min-width:760px){
-        #cbar{ left:50%; right:auto; width:min(38rem, 62vw); transform:translate(-50%, 10px); }
-        #cbar.on{ transform:translate(-50%, 0); }
-      }
-      .cbar-txt{ flex:1; min-width:0; color:#e9e2cf; font-size:.82rem; font-weight:600; line-height:1.3; background:none; border:0; text-align:left; padding:.2rem 0; }
-      .cbar-txt b{ color:var(--champagne); font-family:var(--serif); font-size:.98rem; font-weight:700; letter-spacing:.02em; }
-      .cbar-txt .tot{ color:var(--gold2); font-weight:800; white-space:nowrap; }
-      .cbar-txt .cnt{
-        display:inline-flex; align-items:center; justify-content:center;
-        background:var(--gold); color:#191204; border-radius:999px;
-        min-width:1.25rem; height:1.25rem; padding:0 .3rem; margin-right:.35rem;
-        font-size:.72rem; font-weight:800; vertical-align:-.28rem;
-      }
-      #cbar.pop .cbar-txt .cnt{ animation:tp-pop .45s cubic-bezier(.22,.9,.3,1); }
-      @keyframes tp-pop{ 35%{ transform:scale(1.45); } }
-      .cbar-btn{ flex:none; border-radius:999px; padding:.62rem 1rem; font-size:.84rem; }
-      @media (max-width:480px){
-        .cbar-txt{ font-size:.76rem; }
-        .cbar-txt b{ font-size:.9rem; }
-        .cbar-btn{ padding:.58rem .8rem; font-size:.8rem; }
-      }
+      /* ---------- Conversion autonome (v42) ----------
+         Le site travaille seul, sans rien poser sur l'écran : un
+         parcours qui compose le séjour en deux touchers, une
+         suggestion d'association par fiche, et le concierge qui
+         relance en douceur. La demande part depuis le Menu.
+         Rien d'autre : pas de badge, pas de bande en double —
+         l'action, au bon moment, au bon endroit. */
 
       /* Parcours « Composer mon séjour » : deux questions, des choix
          tactiles, puis la sélection composée — prête à envoyer. */
@@ -1306,8 +1268,6 @@
       .pair:active{ border-color:var(--gold); }
 
       @media (prefers-reduced-motion: reduce){
-        #cbar{ transition:none; }
-        #cbar.pop .cbar-txt .cnt{ animation:none; }
         .trip-chip{ transition:none; }
       }
     </style>
@@ -1430,12 +1390,6 @@
       <div class="sheet-actions" id="trip-actions"></div>
     </section>
 
-    <!-- Barre d'action permanente : composer, ou envoyer sa demande -->
-    <div id="cbar" aria-hidden="true">
-      <button type="button" class="cbar-txt" id="cbar-txt"></button>
-      <button type="button" class="btn btn-gold cbar-btn" id="cbar-btn">Composer mon séjour</button>
-    </div>
-
     <!-- Catalogue 2D (secours + lecture rapide) -->
     <div id="catalogue" aria-label="Catalogue complet"></div>
 
@@ -1447,7 +1401,7 @@
         <div class="bo-head-t">
           <span class="cat-tag">Teranga Prestige — la Maison</span>
           <h2>Back office · Boutique virtuelle</h2>
-          <p>Salons, comptoirs, prestations, photos, textes et prix : tout ce qui s'édite ici est le contenu réel de cette boutique-ci. À la fermeture, la boutique est reconstruite avec vos modifications.</p>
+          <p>Salons, prestations, photos, textes et prix : tout ce qui s'édite ici est le contenu réel de cette boutique-ci. À la fermeture, la boutique est reconstruite avec vos modifications.</p>
         </div>
         <button class="bo-x" id="bo-close" type="button" aria-label="Fermer le back office">✕</button>
       </div>
@@ -1554,7 +1508,7 @@ var SERVICES = [
  {cat:"ongles",name:"Pédicure spa",desc:"Le rituel complet pour des pieds de vacances : bain apaisant, gommage, soin des ongles et des cuticules, massage hydratant et pose de vernis. Vous ressortez légère, prête pour les sandales et le sable de Saly.",price:"Dès 10 000 FCFA",img:"f-9cbef60dc817.jpg",alt:"Pédicure spa en cours : bain de pieds fleuri et soin des pieds dans un cadre de spa apaisant"},
  {cat:"ongles",name:"Nail art & pose complète",desc:"French revisitée, détails dorés, motifs dessinés au pinceau fin ou pose complète d'extensions : une création sur mesure, dessinée avec vous avant de commencer. Pour une soirée, un mariage — ou juste pour le plaisir d'avoir des ongles qu'on remarque.",price:"Dès 15 000 FCFA",img:"f-9ba8781630ea.jpg",alt:"Nail art en cours de réalisation au pinceau fin, détails dorés sur vernis nude, dans un salon de beauté prestige"},
  {cat:"boulangerie",name:"Petit-déjeuner livré",desc:"Le réveil en douceur : croissants et pains au chocolat encore tièdes, pain frais, beurre, confitures, jus d'orange pressé et café ou thé — livrés à votre hôtel ou votre villa à l'heure choisie. Vous n'avez qu'à ouvrir la porte.",price:"Dès 7 500 FCFA",img:"f-01782ee27e85.jpg",alt:"Plateau de petit-déjeuner servi au lit : café et croissants dorés, dans une chambre d'hôtel lumineuse"},
- {cat:"boulangerie",name:"Corbeille de pains & viennoiseries",desc:"La corbeille généreuse pour la table du matin ou le goûter : assortiment de viennoiseries pur beurre, brioche, pains de campagne et pains spéciaux des meilleures fournées artisanales de Dakar et Saly.",price:"Dès 5 000 FCFA",img:"f-c8058febb333.jpg",alt:"Comptoir de boulangerie artisanale : croissants dorés, pains au chocolat, croissants aux amandes et pains de campagne au levain"},
+ {cat:"boulangerie",name:"Corbeille de pains & viennoiseries",desc:"La corbeille généreuse pour la table du matin ou le goûter : assortiment de viennoiseries pur beurre, brioche, pains de campagne et pains spéciaux des meilleures fournées artisanales de Dakar et Saly.",price:"Dès 5 000 FCFA",img:"f-c8058febb333.jpg",alt:"Boulangerie artisanale : croissants dorés, pains au chocolat, croissants aux amandes et pains de campagne au levain"},
  {cat:"boulangerie",name:"Pâtisseries fines",desc:"Éclairs, tartelettes, millefeuilles, entremets et créations de saison des pâtissiers sélectionnés : la boîte qui fait son effet au dessert, au goûter ou pour offrir. Assortiment composé selon vos goûts.",price:"Dès 6 000 FCFA",img:"f-39475b7db3d7.jpg",alt:"Vitrine de pâtisserie fine : entremets, tartelettes et petits gâteaux colorés présentés avec soin"},
  {cat:"boulangerie",name:"Brunch prestige",desc:"Le brunch complet dressé chez vous : viennoiseries, pains et confitures, œufs et fromages, fruits frais, jus pressés, café et thé — et la table dressée si vous le souhaitez. Pour les dimanches en villa et les matins qui comptent.",price:"Dès 15 000 FCFA",img:"f-01782ee27e85.jpg",alt:"Brunch élégant : plateau garni de viennoiseries, café et jus frais, servi dans un cadre lumineux"},
  {cat:"boulangerie",name:"Gâteau sur commande",desc:"Anniversaire, mariage, baptême ou simple envie : un gâteau créé sur commande par un pâtissier sélectionné — parfum, taille, décor et inscription composés avec vous, livraison à l'heure de la fête.",price:"Dès 20 000 FCFA",img:"f-39475b7db3d7.jpg",alt:"Pâtissier présentant des gâteaux fins en vitrine, créations colorées et soignées"},
@@ -2214,22 +2168,22 @@ function dlgGo(idx, msg){
    principal : les sept univers, ni plus ni moins. Son choix de catégorie
    devient le contexte verrouillé de tout le parcours, jusqu'au devis. */
 var DLG_REACTIONS = {
-  aeroport:"Parfait — aéroport, transferts et chauffeurs, c'est mon terrain. Suivez-moi, je vous emmène au comptoir Transferts & Chauffeur Privé.",
-  excursions:"Excellent choix — Gorée, le Lac Rose, Bandia, Lompoul… Suivez-moi, le comptoir Excursions Privées vous attend.",
-  hotels:"Avec plaisir — les palaces de Dakar et les villas avec personnel. Suivez-moi au comptoir Hôtels & Résidences.",
-  restos:"Les bonnes tables, les chefs privés, les traiteurs d'exception : suivez-moi au comptoir Restaurants d'Exception.",
-  guides:"Dakar comme un Dakarois, ou un interprète pour vos rendez-vous : suivez-moi au comptoir Guides Privés & Sur-Mesure.",
-  diaspora:"Bienvenue à la maison. Retour au pays, biens à distance, démarches : suivez-moi au comptoir Diaspora & Retours au Pays.",
-  mer:"Excellent choix — yachts, pêche, golf… Suivez-moi, le comptoir Mer, Nature & Loisirs vous attend.",
+  aeroport:"Parfait — aéroport, transferts et chauffeurs, c'est mon terrain. Suivez-moi, je vous emmène au salon Transferts & Chauffeur Privé.",
+  excursions:"Excellent choix — Gorée, le Lac Rose, Bandia, Lompoul… Suivez-moi, le salon Excursions Privées vous attend.",
+  hotels:"Avec plaisir — les palaces de Dakar et les villas avec personnel. Suivez-moi au salon Hôtels & Résidences.",
+  restos:"Les bonnes tables, les chefs privés, les traiteurs d'exception : suivez-moi au salon Restaurants d'Exception.",
+  guides:"Dakar comme un Dakarois, ou un interprète pour vos rendez-vous : suivez-moi au salon Guides Privés & Sur-Mesure.",
+  diaspora:"Bienvenue à la maison. Retour au pays, biens à distance, démarches : suivez-moi au salon Diaspora & Retours au Pays.",
+  mer:"Excellent choix — yachts, pêche, golf… Suivez-moi, le salon Mer, Nature & Loisirs vous attend.",
   nautique:"Direction Saly — jet-ski, bateau, pêche et plage à la Base Nautique, Plage du Safari. Suivez-moi.",
-  bienetre:"Je m'en occupe — spa, beauté et famille, en toute discrétion. Suivez-moi au comptoir Bien-être, Beauté & Famille.",
-  tresses:"Les tresseuses de La Teranga, face à la mer à Saly, sans rendez-vous de 9 h à 20 h. Suivez-moi au comptoir Tresses.",
-  barbershop:"Coupe, barbe et conseil visagiste, en version prestige. Suivez-moi au comptoir Barbershop.",
-  massage:"Un massage à l'hôtel, en villa ou après la plage à Saly : suivez-moi au comptoir Massage & Bien-être.",
-  ongles:"Manucure, semi-permanent, nail art : suivez-moi au comptoir Ongles & Beauté des Mains.",
-  boulangerie:"Des viennoiseries encore tièdes, livrées à l'heure dite : suivez-moi au comptoir Boulangerie & Petit-Déjeuner.",
-  evenements:"Une fête à préparer ? C'est mon plaisir. Suivez-moi au comptoir Événements Privés, on monte ça de A à Z.",
-  formules:"Le choix des gens pressés — une formule tout compris, un seul interlocuteur. Suivez-moi au comptoir Formules Signature."
+  bienetre:"Je m'en occupe — spa, beauté et famille, en toute discrétion. Suivez-moi au salon Bien-être, Beauté & Famille.",
+  tresses:"Les tresseuses de La Teranga, face à la mer à Saly, sans rendez-vous de 9 h à 20 h. Suivez-moi au salon Tresses.",
+  barbershop:"Coupe, barbe et conseil visagiste, en version prestige. Suivez-moi au salon Barbershop.",
+  massage:"Un massage à l'hôtel, en villa ou après la plage à Saly : suivez-moi au salon Massage & Bien-être.",
+  ongles:"Manucure, semi-permanent, nail art : suivez-moi au salon Ongles & Beauté des Mains.",
+  boulangerie:"Des viennoiseries encore tièdes, livrées à l'heure dite : suivez-moi au salon Boulangerie & Petit-Déjeuner.",
+  evenements:"Une fête à préparer ? C'est mon plaisir. Suivez-moi au salon Événements Privés, on monte ça de A à Z.",
+  formules:"Le choix des gens pressés — une formule tout compris, un seul interlocuteur. Suivez-moi au salon Formules Signature."
 };
 function conciergeSay(text){
   var el = document.getElementById("dlg-say");
@@ -2452,9 +2406,8 @@ function buildCatalogue(){
   html += '<footer class="site-foot"><div class="socials">' +
     '<a class="hud-btn" href="https://www.instagram.com/terangaprestigeconciergerie/" target="_blank" rel="noopener">Instagram — @terangaprestigeconciergerie</a>' +
     '<a class="hud-btn" href="https://www.facebook.com/TerangaPrestigeConciergerie/" target="_blank" rel="noopener">Facebook — Teranga Prestige Conciergerie de Luxe</a>' +
-    '<a class="hud-btn" href="https://www.youtube.com/@LosSantosVI6FR" target="_blank" rel="noopener">YouTube — Los Santos GTA6</a>' +
     '</div>' +
-    '<p>Le hall de la boutique est un lieu réel, de plain-pied, visité en photographie panoramique 360° : la salle de bal du palais municipal de Wiesbaden. Photographie © Martin Kraft, Wikimedia Commons, licence CC BY-SA 3.0.</p></footer>';
+    '<p>Le hall de la boutique est un lieu réel, de plain-pied : la salle de bal du palais municipal de Wiesbaden. Photographie © Martin Kraft, Wikimedia Commons, licence CC BY-SA 3.0.</p></footer>';
   catalogueEl.innerHTML = html;
   catalogueEl.querySelectorAll("[data-svc]").forEach(function(b){
     b.addEventListener("click", function(){
@@ -2625,7 +2578,7 @@ var catalogueOpen = false;
 document.getElementById("btn-catalogue").addEventListener("click", function(){
   catalogueOpen = !catalogueOpen;
   catalogueEl.classList.toggle("on", catalogueOpen);
-  this.textContent = catalogueOpen ? "Visite 3D" : "Catalogue";
+  this.textContent = catalogueOpen ? "Boutique" : "Catalogue";
 });
 </script>
 <script>
@@ -2752,7 +2705,7 @@ var ROOM_ALT = [
   "Un barbier réalisant un dégradé précis en barbershop, photographie réelle",
   "Massage relaxant dans un spa apaisant, photographie réelle",
   "Mains aux ongles en amande, vernis nude impeccable, photographie réelle",
-  "Comptoir de boulangerie artisanale, croissants et pains au levain, photographie réelle",
+  "Boulangerie artisanale, croissants et pains au levain, photographie réelle",
   "Table de dîner privé élégante aux chandelles, photographie réelle",
   "Piscine d'un palace de la Corniche face à l'océan, photographie réelle"
 ];
@@ -3029,13 +2982,13 @@ function hideHint(){
 setTimeout(hideHint, 14000);
 
 var SALON_LINES = {
-  aeroport:"Voici le salon Transferts & Chauffeur Privé — touchez un comptoir, sa fiche se projette devant vous.",
+  aeroport:"Voici le salon Transferts & Chauffeur Privé — touchez une prestation, sa fiche se projette devant vous.",
   excursions:"Le salon Excursions Privées — Gorée, le Lac Rose, Bandia, Lompoul… touchez une excursion, je vous y installe.",
   hotels:"Le salon Hôtels & Résidences — les palaces de Dakar et les villas avec personnel, posés devant vous.",
   restos:"Le salon Restaurants d'Exception — chefs privés, tables difficiles et traiteurs, à portée de main.",
   guides:"Le salon Guides Privés & Sur-Mesure — Dakar raconté par ceux qui y vivent, et un interprète pour vos rendez-vous.",
   diaspora:"Le salon Diaspora & Retours au Pays — le retour, préparé avant même votre départ.",
-  mer:"Le salon Mer, Nature & Loisirs — yachts, pêche, golf et belles soirées… touchez un comptoir, je vous y installe.",
+  mer:"Le salon Mer, Nature & Loisirs — yachts, pêche, golf et belles soirées… touchez une prestation, je vous y installe.",
   nautique:"Le salon Base Nautique Saly — jet-ski, bateau, pêche et plage, Plage du Safari. Touchez une activité, je vous y emmène.",
   bienetre:"Le salon Bien-être, Beauté & Famille — on prend soin de vous et des vôtres, en toute discrétion.",
   tresses:"Le salon Tresses by La Teranga — à Saly, sans rendez-vous, tous les jours de 9 h à 20 h. Touchez un modèle pour le découvrir.",
@@ -3557,7 +3510,7 @@ function boSetDetail(name, key, text){
   if (!det.points.length && !det.options.length) delete SVC_DETAIL[name];
 }
 function boServiceCard(s, cat){
-  var card = boCard(s.name, "Comptoir du salon « " + (cat ? cat.name : "") + " »");
+  var card = boCard(s.name, "Prestation du salon « " + (cat ? cat.name : "") + " »");
   var g = card.__grid;
   var oldName = s.name;
   g.appendChild(boField("Nom de la prestation", s.name, function(v){
@@ -3582,7 +3535,7 @@ function boServiceCard(s, cat){
   }, { defer:true }));
   g.appendChild(boField("Prix affiché", s.price, function(v){ s.price = v; }));
   g.appendChild(boField("Description", s.desc, function(v){ s.desc = v; }, { area:true, rows:3, full:true }));
-  g.appendChild(boPhotoField("Photo du comptoir", s.img, function(v){ s.img = v; }));
+  g.appendChild(boPhotoField("Photo de la prestation", s.img, function(v){ s.img = v; }));
   g.appendChild(boField("Texte alternatif de la photo", s.alt || "", function(v){ s.alt = v; }, { full:true }));
   var det = SVC_DETAIL[s.name];
   g.appendChild(boField("Points de détail de la fiche — un par ligne", det ? det.points.join("\n") : "", function(v){ boSetDetail(s.name, "points", v); }, { area:true, rows:4, full:true, defer:true }));
@@ -3774,18 +3727,18 @@ document.querySelectorAll("#bo-tabs .bo-tab").forEach(function(b){
 </script>
 <script>
 "use strict";
-/* ================= CONVERSION AUTONOME (v41) =================
+/* ================= CONVERSION AUTONOME (v42) =================
    Une seule couche, branchée sur les données réelles de la boutique
    (CATS, SERVICES, EXCURSIONS, FORMULES, PALACES) : si le back office
    renomme, ajoute ou retire une prestation, les suggestions, le
    parcours et les totaux suivent tout seuls. Aucun stockage : tout
    vit en mémoire, le temps de la visite.
 
-   Trois gestes, et c'est tout :
-   1. la barre d'action — composer un séjour, ou envoyer sa demande ;
-   2. le parcours « Composer mon séjour » — deux questions tactiles,
+   Deux gestes, et c'est tout — aucune barre permanente sur l'écran,
+   la demande se fait depuis le Menu (« Ma demande ») :
+   1. le parcours « Composer mon séjour » — deux questions tactiles,
       une sélection composée, prête à partir ;
-   3. le concierge — une suggestion d'association par fiche, et une
+   2. le concierge — une suggestion d'association par fiche, et une
       relance douce quand la visite s'endort. */
 
 /* ---------- Outils données ---------- */
@@ -3819,12 +3772,7 @@ function tpOpenFullQuote(){
   openQuote();
 }
 
-/* ---------- 1. La barre d'action ---------- */
-var cbarEl = document.getElementById("cbar");
-var cbarTxt = document.getElementById("cbar-txt");
-var cbarBtn = document.getElementById("cbar-btn");
-var cbarKey = "";
-var cbarLastCount = -1;
+/* ---------- L'écran est-il occupé ? (fenêtre, dialogue, catalogue…) ---------- */
 function tpUiBusy(){
   var intro = document.getElementById("intro");
   if (intro && !intro.hidden) return true;
@@ -3836,40 +3784,8 @@ function tpUiBusy(){
   if (bo && !bo.hidden) return true;
   return false;
 }
-function tpCbarSync(){
-  var busy = tpUiBusy();
-  var n = tpSelCount();
-  var key = (busy ? "busy" : n > 0 ? "send" : "compose") + "|" + n + "|" + tpSelTotal();
-  if (key === cbarKey) return;
-  cbarKey = key;
-  if (busy){ cbarEl.classList.remove("on"); cbarEl.setAttribute("aria-hidden", "true"); return; }
-  if (n > 0){
-    var tot = tpSelTotal();
-    cbarTxt.innerHTML = '<span class="cnt">' + n + '</span><b>Ma demande</b> · ' + n + (n > 1 ? " prestations" : " prestation") +
-      (tot > 0 ? ' · <span class="tot">dès ' + fmt(tot) + '</span>' : "");
-    cbarBtn.textContent = "Envoyer";
-  } else {
-    cbarTxt.innerHTML = "<b>Composer mon séjour</b> · le concierge s'en occupe";
-    cbarBtn.textContent = "Composer";
-  }
-  cbarEl.classList.add("on");
-  cbarEl.setAttribute("aria-hidden", "false");
-  if (cbarLastCount >= 0 && n !== cbarLastCount){
-    cbarEl.classList.remove("pop"); void cbarEl.offsetWidth; cbarEl.classList.add("pop");
-  }
-  cbarLastCount = n;
-}
-cbarBtn.addEventListener("click", function(){
-  if (tpSelCount() > 0) tpOpenFullQuote();
-  else tpOpenTrip();
-});
-cbarTxt.addEventListener("click", function(){
-  if (tpSelCount() > 0) tpOpenFullQuote();
-  else tpOpenTrip();
-});
-setInterval(tpCbarSync, 450);
 
-/* ---------- 2. Le parcours « Composer mon séjour » ---------- */
+/* ---------- 1. Le parcours « Composer mon séjour » ---------- */
 var TP_MOODS = [
   { id:"decouverte", label:"Découverte", sub:"Gorée, le Lac Rose, les incontournables" },
   { id:"detente",    label:"Plage & détente", sub:"Saly, la mer, le spa, le temps pour soi" },
@@ -3999,7 +3915,7 @@ function tpOpenTrip(){
   openSheet("trip-sheet");
 }
 
-/* ---------- 3a. Suggestion d'association dans les fiches ---------- */
+/* ---------- 2a. Suggestion d'association dans les fiches ---------- */
 var TP_PAIR_CAT = {
   aeroport:"excursions", excursions:"restos", hotels:"aeroport", restos:"evenements",
   guides:"excursions", diaspora:"aeroport", mer:"restos", nautique:"massage",
@@ -4036,7 +3952,7 @@ function wirePair(){
   el.addEventListener("keydown", function(e){ if (e.key === "Enter" || e.key === " "){ e.preventDefault(); go(); } });
 }
 
-/* ---------- 3b. Relance douce du concierge ---------- */
+/* ---------- 2b. Relance douce du concierge ---------- */
 /* Les bulles du concierge savent aussi ouvrir le parcours et le
    devis : on étend le geste d'entrée existant, sans le remplacer. */
 if (window.__tpEnterItem){
@@ -4091,7 +4007,6 @@ var tpSentObs = new MutationObserver(function(){
   if (back) back.style.flex = "1";
 });
 tpSentObs.observe(document.getElementById("quote-actions"), { childList:true });
-tpCbarSync();
 </script>
 </body>
 </html>
