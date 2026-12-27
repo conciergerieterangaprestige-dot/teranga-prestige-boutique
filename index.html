@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr" data-tp-build="2026-12-27-v30-hall-univers-complets-hauteurs-egales">
+<html lang="fr" data-tp-build="2026-12-27-v31-12-categories-devis-whatsapp-animations">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -1083,6 +1083,136 @@
         .btn-gold::after{ animation:none; display:none; }
       }
     </style>
+    <style>
+      /* ---------- Passe « 12 catégories + vie partout » ----------
+         Les douze catégories du site de base vivent maintenant dans
+         la boutique, fusionnées sans doublon avec les salons
+         existants ; le devis part uniquement sur WhatsApp ; et la
+         Maison s'anime partout où le visiteur regarde, touche et
+         fait défiler — sans jamais nuire à la lisibilité (contours
+         noirs conservés) ni aux parcours (devis, back office,
+         hauteurs uniformes des cases). */
+
+      /* Correctif d'affichage : avec seize univers, les sols des
+         grands salons (11 comptoirs pour les Tresses) doivent
+         TOUJOURS pouvoir défiler horizontalement — l'ancien réglage
+         « overflow visible » des écrans larges coupait les cases
+         des bords. Les marges automatiques centrent le sol quand
+         il tient en entier, et le laissent défiler sinon. */
+      .floor{ overflow-x:auto; }
+      .floor > .comptoir:first-child{ margin-left:auto; }
+      .floor > .comptoir:last-child{ margin-right:auto; }
+      /* Dix-sept points de navigation : ils s'enroulent proprement
+         au lieu de déborder sur téléphone. */
+      .nav-dots{ flex-wrap:wrap; max-width:11rem; margin-left:auto; margin-right:auto; }
+
+      /* La case Conciergerie VIP du Grand Hall : plaque dorée pleine,
+         texte sombre net — la barre dorée de la capture du site. */
+      .comptoir.vip .c-name{
+        background:linear-gradient(160deg, var(--gold2), var(--gold)) padding-box,
+          conic-gradient(from var(--tp-angle, 0deg), #8a6a2f 0%, var(--gold) 24%, var(--gold2) 42%, #fff8dc 50%, var(--gold2) 58%, var(--gold) 76%, #8a6a2f 100%) border-box;
+        color:#191204;
+        text-shadow:none !important;
+        -webkit-text-stroke:0 !important;
+      }
+      .menu-item.vip{ background:linear-gradient(160deg, rgba(232,207,143,.22), rgba(201,164,92,.10)); }
+      .menu-item.vip b{ color:var(--gold2); }
+
+      /* Entrée des salons : quand un salon devient le salon affiché,
+         son en-tête monte en douceur, élément par élément, et ses
+         comptoirs respirent — une lumière dorée traverse leurs
+         cadres l'un après l'autre. */
+      .room.inview .room-head > *, .room.inview .hall-hero > *{
+        animation:tp-rise .7s cubic-bezier(.22,.9,.3,1) both;
+      }
+      .room.inview .room-head > *:nth-child(2), .room.inview .hall-hero > *:nth-child(2){ animation-delay:.08s; }
+      .room.inview .room-head > *:nth-child(3), .room.inview .hall-hero > *:nth-child(3){ animation-delay:.16s; }
+      .room.inview .room-head > *:nth-child(4), .room.inview .hall-hero > *:nth-child(4){ animation-delay:.24s; }
+      .room.inview .room-head > *:nth-child(5), .room.inview .hall-hero > *:nth-child(5){ animation-delay:.32s; }
+      @keyframes tp-rise{ from{ opacity:0; transform:translateY(16px); } to{ opacity:1; transform:none; } }
+      .room.inview .comptoir .c-frame img{ animation:tp-frame-glow 1.1s ease both; }
+      @keyframes tp-frame-glow{ 0%{ filter:brightness(1.35) saturate(1.1); } 100%{ filter:brightness(1) saturate(1); } }
+
+      /* Poussière d'or : quelques étincelles champagne dérivent
+         lentement dans chaque salon — la marque vit, l'œil suit. */
+      .room-inner::after{
+        content:""; position:absolute; inset:0; pointer-events:none; opacity:.5;
+        background-image:
+          radial-gradient(2px 2px at 18% 30%, rgba(232,207,143,.85) 50%, transparent 51%),
+          radial-gradient(1.6px 1.6px at 76% 22%, rgba(232,207,143,.7) 50%, transparent 51%),
+          radial-gradient(2.2px 2.2px at 58% 58%, rgba(255,248,220,.75) 50%, transparent 51%),
+          radial-gradient(1.5px 1.5px at 34% 74%, rgba(232,207,143,.65) 50%, transparent 51%),
+          radial-gradient(1.8px 1.8px at 88% 66%, rgba(232,207,143,.7) 50%, transparent 51%),
+          radial-gradient(1.4px 1.4px at 46% 16%, rgba(255,248,220,.6) 50%, transparent 51%);
+        animation:tp-dust 9s ease-in-out infinite alternate;
+      }
+      @keyframes tp-dust{ from{ transform:translateY(0); opacity:.32; } to{ transform:translateY(-14px); opacity:.6; } }
+
+      /* Le concierge respire : léger balancement posé au sol, et son
+         ombre suit — il est vivant, jamais figé. */
+      #concierge-fig img{ animation:tp-idle 5.2s ease-in-out infinite; }
+      @keyframes tp-idle{ 0%, 100%{ transform:translateY(0); } 50%{ transform:translateY(-4px); } }
+      #concierge-fig.bow img{ animation:tp-bow .9s ease; }
+
+      /* Le nom du salon, en bas, change avec un fondu doré */
+      .nav-current .salon-name.swap{ animation:tp-swap .5s ease both; }
+      @keyframes tp-swap{ from{ opacity:0; transform:translateY(6px); } to{ opacity:1; transform:none; } }
+      .nav-dots i.on{ animation:tp-dot 2.4s ease-in-out infinite; }
+      @keyframes tp-dot{ 0%, 100%{ box-shadow:0 0 6px rgba(201,164,92,.6); } 50%{ box-shadow:0 0 13px rgba(232,207,143,.95); } }
+
+      /* L'anneau Play de l'intro pulse comme un cœur de palace */
+      #intro-play .ring{ animation:tp-ring 2.6s ease-in-out infinite; }
+      @keyframes tp-ring{ 0%, 100%{ box-shadow:0 0 30px rgba(201,164,92,.3); transform:scale(1); } 50%{ box-shadow:0 0 55px rgba(232,207,143,.55); transform:scale(1.045); } }
+
+      /* Réactions au toucher et au survol : tout répond sous le doigt */
+      .btn, .hud-btn, .nav-arrow, .salons-btn, .menu-item, .need-chip, .dlg-choice, .bo-tab, .bo-chip{ transition:transform .16s ease, filter .2s ease, background-color .2s ease, border-color .2s ease; }
+      .btn:active, .hud-btn:active, .nav-arrow:active, .salons-btn:active, .dlg-choice:active{ transform:scale(.965); }
+      .menu-item:active, .need-chip:active, .bo-chip:active{ transform:scale(.98); }
+      .comptoir{ transition:transform .38s cubic-bezier(.22,.9,.3,1), opacity .3s ease, filter .3s ease; }
+      @media (hover:hover){
+        .card:hover, .palace-card:hover, .world-card:hover, .menu-item:hover, .need-chip:hover{
+          transform:translateY(-3px); filter:brightness(1.07);
+          box-shadow:0 14px 30px rgba(0,0,0,.5), 0 0 16px rgba(201,164,92,.22);
+        }
+        .card, .palace-card, .menu-item, .need-chip{ transition:transform .25s ease, filter .25s ease, box-shadow .25s ease; }
+        .world-card{ transition:filter .25s ease, box-shadow .25s ease; }
+        .comptoir:hover{ filter:brightness(1.13); }
+        .guide-hit:hover, .opt-item:hover{ border-color:var(--gold); }
+      }
+      /* Une option cochée s'illumine : on voit sa demande se composer */
+      .opt-item{ transition:border-color .2s ease, background-color .2s ease; }
+      .opt-item:has(input:checked){ border-color:var(--gold); background:rgba(201,164,92,.13); }
+      .opt-item input{ transition:transform .15s ease; }
+      .opt-item input:checked{ transform:scale(1.12); }
+
+      /* Le catalogue respire : ses sections entrent en cascade douce */
+      #catalogue.on .cat-group, #catalogue.on .palace-hero, #catalogue.on .stat-band, #catalogue.on .contact-band{
+        animation:tp-rise .6s cubic-bezier(.22,.9,.3,1) both;
+      }
+      #catalogue.on .cat-group:nth-of-type(2){ animation-delay:.06s; }
+      #catalogue.on .cat-group:nth-of-type(3){ animation-delay:.12s; }
+      #catalogue.on .cat-group:nth-of-type(4){ animation-delay:.18s; }
+      #catalogue.on .cat-group:nth-of-type(5){ animation-delay:.24s; }
+      #catalogue.on .cat-group:nth-of-type(6){ animation-delay:.3s; }
+
+      /* L'indice de visite pulse doucement pour attirer l'œil */
+      .hint{ animation:tp-hint 3.2s ease-in-out infinite; }
+      @keyframes tp-hint{ 0%, 100%{ box-shadow:0 0 0 rgba(201,164,92,0); } 50%{ box-shadow:0 0 18px rgba(201,164,92,.35); } }
+
+      @media (prefers-reduced-motion: reduce){
+        .room.inview .room-head > *, .room.inview .hall-hero > *,
+        .room.inview .comptoir .c-frame img,
+        .room-inner::after, #concierge-fig img,
+        .nav-current .salon-name.swap, .nav-dots i.on,
+        #intro-play .ring, .hint,
+        #catalogue.on .cat-group, #catalogue.on .palace-hero,
+        #catalogue.on .stat-band, #catalogue.on .contact-band{ animation:none !important; }
+        .btn, .hud-btn, .nav-arrow, .salons-btn, .menu-item, .need-chip, .dlg-choice,
+        .card, .palace-card, .world-card, .opt-item, .opt-item input{ transition:none !important; }
+        .btn:active, .hud-btn:active, .nav-arrow:active, .salons-btn:active,
+        .menu-item:active, .need-chip:active, .dlg-choice:active{ transform:none; }
+      }
+    </style>
   </head>
   <body>
 
@@ -1241,12 +1371,21 @@
 /* ================= Données — catalogue réel Teranga Prestige ================= */
 var CATS = [
   { id:"accueil",    name:"Le Grand Hall",                  short:"Accueil",        count:"Bienvenue" },
-  { id:"aeroport",   name:"Aéroport & Transports Premium",  short:"Aéroport",       count:"7 prestations" },
-  { id:"sejour",     name:"Séjour, Tables & Saveurs",       short:"Séjour",         count:"5 prestations" },
-  { id:"mer",        name:"Mer, Nature & Loisirs",          short:"Mer & Loisirs",  count:"5 prestations" },
+  { id:"aeroport",   name:"Transferts & Chauffeur Privé",   short:"Transferts",     count:"7 prestations" },
+  { id:"excursions", name:"Excursions Privées",             short:"Excursions",     count:"7 excursions" },
+  { id:"hotels",     name:"Hôtels & Résidences",            short:"Hôtels",         count:"6 adresses & prestations" },
+  { id:"restos",     name:"Restaurants d'Exception",        short:"Restaurants",    count:"3 prestations" },
+  { id:"guides",     name:"Guides Privés & Sur-Mesure",     short:"Guides",         count:"2 prestations" },
+  { id:"diaspora",   name:"Diaspora & Retours au Pays",     short:"Diaspora",       count:"3 prestations" },
+  { id:"mer",        name:"Mer, Nature & Loisirs",          short:"Mer & Loisirs",  count:"4 prestations" },
+  { id:"nautique",   name:"Base Nautique Saly",             short:"Nautique",       count:"4 activités" },
   { id:"bienetre",   name:"Bien-être, Beauté & Famille",    short:"Bien-être",      count:"6 prestations" },
+  { id:"tresses",    name:"Tresses by La Teranga",          short:"Tresses",        count:"11 prestations" },
+  { id:"barbershop", name:"Barbershop & Visagiste",         short:"Barbershop",     count:"4 prestations" },
+  { id:"massage",    name:"Massage & Bien-être",            short:"Massage",        count:"4 prestations" },
+  { id:"ongles",     name:"Ongles & Beauté des Mains",      short:"Ongles",         count:"4 prestations" },
+  { id:"boulangerie",name:"Boulangerie & Petit-Déjeuner",   short:"Boulangerie",    count:"5 prestations" },
   { id:"evenements", name:"Événements Privés",              short:"Événements",     count:"4 prestations" },
-  { id:"diaspora",   name:"Diaspora, Affaires & Démarches", short:"Diaspora",       count:"5 prestations" },
   { id:"formules",   name:"Formules Signature",             short:"Formules",       count:"3 formules" }
 ];
 function catName(id){ for (var i=0;i<CATS.length;i++) if (CATS[i].id===id) return CATS[i].name; return ""; }
@@ -1259,12 +1398,11 @@ var SERVICES = [
  {cat:"aeroport",name:"Location de voiture de luxe",desc:"SUV et berlines récentes, avec chauffeur (recommandé) ou sans chauffeur selon votre profil et vos documents.",price:"Sur devis",img:"f-7ec76d5fac4e.jpg",alt:"SUV noir haut de gamme en présentation studio"},
  {cat:"aeroport",name:"Hélicoptère privé",desc:"Survol de Dakar et de la Petite Côte, ou liaison rapide vers Saly et Saint-Louis, sans la route.",price:"Sur devis",img:"f-b2574e77524a.jpg",alt:"Hélicoptère privé noir sur la piste, passagers en tenue de soirée"},
  {cat:"aeroport",name:"Bateau privé & navette maritime",desc:"Traversée privée vers Gorée ou la Casamance, bateau avec équipage, à vos horaires.",price:"Sur devis",img:"f-c5db54fd5951.jpg",alt:"Yacht privé blanc sur l'océan au coucher du soleil"},
- {cat:"sejour",name:"Hôtels & résidences",desc:"Nos adresses partenaires à Dakar, Saly et Saint-Louis, avec les avantages que les plateformes n'affichent pas.",price:"Sur devis",img:"f-1037862cfa59.jpg",alt:"Hôtel de luxe avec piscine face à l'océan"},
- {cat:"sejour",name:"Villa privée avec personnel",desc:"Villa avec piscine à Dakar ou Saly, gouvernante, gardien et cuisinière : vous arrivez, tout tourne déjà.",price:"Sur devis",img:"f-d74d7e95f37a.jpg",alt:"Villa privée de prestige avec grande piscine turquoise et palmiers"},
- {cat:"sejour",name:"Chef privé à domicile",desc:"Un chef chez vous, à l'hôtel ou en villa : dîner sénégalais, grillades de poissons ou menu gastronomique, courses comprises.",price:"Sur devis",img:"f-90e4a695d08b.jpg",alt:"Chef privé dressant une assiette gastronomique aux chandelles"},
- {cat:"sejour",name:"Restaurant & table difficile",desc:"La table complète du vendredi soir, le rooftop pour votre soirée : votre concierge réserve, transfert possible.",price:"Sur devis",img:"f-d931c6abced4.jpg",alt:"Table dressée dans un restaurant gastronomique"},
- {cat:"sejour",name:"Traiteur & dîner privé",desc:"Cocktail, dîner assis ou méchoui privé chez vous ou en villa : cuisine, service et décoration coordonnés.",price:"Sur devis",img:"f-3d9ae738d212.jpg",alt:"Table de dîner privé élégante, bougies, cristal et gâteau de fête"},
- {cat:"mer",name:"Excursions privées",desc:"Gorée, Lac Rose, Bandia, Saint-Louis, Sine Saloum, Lompoul : votre véhicule, votre guide, votre rythme.",price:"Dès 35 000 FCFA",img:"f-994ac26c384e.jpg",alt:"Île de Gorée, maisons colorées et mer turquoise",excursions:true},
+ {cat:"hotels",name:"Hôtels & résidences",desc:"Nos adresses partenaires à Dakar, Saly et Saint-Louis, avec les avantages que les plateformes n'affichent pas.",price:"Sur devis",img:"f-1037862cfa59.jpg",alt:"Hôtel de luxe avec piscine face à l'océan"},
+ {cat:"hotels",name:"Villa privée avec personnel",desc:"Villa avec piscine à Dakar ou Saly, gouvernante, gardien et cuisinière : vous arrivez, tout tourne déjà.",price:"Sur devis",img:"f-d74d7e95f37a.jpg",alt:"Villa privée de prestige avec grande piscine turquoise et palmiers"},
+ {cat:"restos",name:"Chef privé à domicile",desc:"Un chef chez vous, à l'hôtel ou en villa : dîner sénégalais, grillades de poissons ou menu gastronomique, courses comprises.",price:"Sur devis",img:"f-90e4a695d08b.jpg",alt:"Chef privé dressant une assiette gastronomique aux chandelles"},
+ {cat:"restos",name:"Restaurant & table difficile",desc:"La table complète du vendredi soir, le rooftop pour votre soirée : votre concierge réserve, transfert possible.",price:"Sur devis",img:"f-d931c6abced4.jpg",alt:"Table dressée dans un restaurant gastronomique"},
+ {cat:"restos",name:"Traiteur & dîner privé",desc:"Cocktail, dîner assis ou méchoui privé chez vous ou en villa : cuisine, service et décoration coordonnés.",price:"Sur devis",img:"f-3d9ae738d212.jpg",alt:"Table de dîner privé élégante, bougies, cristal et gâteau de fête"},
  {cat:"mer",name:"Yacht & sortie en mer privée",desc:"Journée yacht vers les îles de la Madeleine ou Gorée : baignade, déjeuner à bord, coucher de soleil au retour.",price:"Sur devis",img:"f-c5db54fd5951.jpg",alt:"Yacht de luxe naviguant au coucher du soleil"},
  {cat:"mer",name:"Pêche sportive",desc:"Sortie au large de Dakar ou de Saly avec équipage et matériel fournis : thons, dorades coryphènes, barracudas.",price:"Sur devis",img:"f-0f82a9f7e312.jpg",alt:"Bateau de pêche sportive blanc lancé sur l'océan turquoise"},
  {cat:"mer",name:"Golf",desc:"Réservation de parcours et de cours à Saly et autour du Lac Rose, location de matériel, transfert inclus si besoin.",price:"Sur devis",img:"f-41c102cce610.jpg",alt:"Parcours de golf verdoyant avec lac, vu du ciel"},
@@ -1282,8 +1420,40 @@ var SERVICES = [
  {cat:"diaspora",name:"Préparation du retour au pays",desc:"Tout est prêt avant votre départ d'Europe : accueil, logement, transferts, programme du séjour.",price:"Sur devis",img:"f-248643b93997.webp",alt:"La côte des Almadies à Dakar, entre océan et falaises"},
  {cat:"diaspora",name:"Gestion de biens à distance",desc:"Visite d'un terrain ou d'un appartement, suivi de travaux, rendez-vous sur place : compte rendu photo et vidéo le jour même.",price:"Sur devis",img:"f-d74d7e95f37a.jpg",alt:"Villa de standing avec piscine, bien géré à distance"},
  {cat:"diaspora",name:"Assistance administrative & démarches",desc:"Documents, rendez-vous, formalités locales : quelqu'un de confiance avance pour vous, sur place, et vous rend compte.",price:"Sur devis",img:"f-d847f5b989be.jpg",alt:"Dakar, Monument de la Renaissance africaine"},
- {cat:"diaspora",name:"Interprète & accompagnement",desc:"Français, anglais, wolof : un accompagnant-interprète pour vos rendez-vous professionnels ou administratifs.",price:"Sur devis",img:"f-248643b93997.webp",alt:"Corniche de Dakar au bord de l'océan Atlantique"},
- {cat:"diaspora",name:"Guide privé & city tour",desc:"Dakar comme un Dakarois : Plateau, Sandaga, Monument de la Renaissance, corniche — avec un guide certifié.",price:"Sur devis",img:"f-994ac26c384e.jpg",alt:"Visite guidée de l'île de Gorée, maisons coloniales colorées"}
+ {cat:"guides",name:"Interprète & accompagnement",desc:"Français, anglais, wolof : un accompagnant-interprète pour vos rendez-vous professionnels ou administratifs.",price:"Sur devis",img:"f-248643b93997.webp",alt:"Corniche de Dakar au bord de l'océan Atlantique"},
+ {cat:"guides",name:"Guide privé & city tour",desc:"Dakar comme un Dakarois : Plateau, Sandaga, Monument de la Renaissance, corniche — avec un guide certifié.",price:"Sur devis",img:"f-994ac26c384e.jpg",alt:"Visite guidée de l'île de Gorée, maisons coloniales colorées"},
+ {cat:"tresses",name:"L'expérience Tresses by La Teranga",desc:"Installez-vous face à la mer, un jus de bissap à la main : nos tresseuses composent votre coiffure pendant que Saly vit autour de vous. Plus qu'une coiffure, une expérience locale — choisissez votre modèle parmi les prestations de ce salon.",price:"Dès 10 000 FCFA",img:"f-30d33a0c7d12.jpg",alt:"Une tresseuse sénégalaise de La Teranga en train de tresser les cheveux d'une jeune cliente, face à la plage de Saly"},
+ {cat:"tresses",name:"Nattes collées",desc:"Nattes plaquées au cuir chevelu, nettes et durables, dessinées selon la forme de votre visage. Le modèle signature de La Teranga — fini les cheveux dans les yeux à la plage.",price:"Dès 10 000 FCFA",img:"f-2a6d2afed453.jpg",alt:"Nattes collées avec reflets dorés, modèle de tresses de La Teranga à Saly"},
+ {cat:"tresses",name:"Box braids",desc:"Les grandes tresses libres, souples et légères, à porter lâchées, attachées ou relevées. Le modèle passe-partout qui tient tout le séjour — et bien après le retour.",price:"Dès 15 000 FCFA",img:"f-8f944d862fd8.jpg",alt:"Box braids longues et souples, modèle de tresses de La Teranga à Saly"},
+ {cat:"tresses",name:"Feed-in braids",desc:"Des nattes qui démarrent fines et naturelles, puis s'épaississent en douceur : un rendu élégant, sans démarcation, qui protège vos cheveux pendant toutes les vacances.",price:"Dès 12 000 FCFA",img:"f-96b607e9acdc.jpg",alt:"Feed-in braids au départ fin et naturel, modèle de tresses de La Teranga à Saly"},
+ {cat:"tresses",name:"Nattes créatives",desc:"Motifs en étoile, courbes et dessins libres : la tresse devient une œuvre. Nos tresseuses composent un modèle unique, rien que pour vous — celui qui se voit sur toutes les photos.",price:"Dès 15 000 FCFA",img:"f-2fcf619790b5.jpg",alt:"Nattes créatives en motif étoile, vues de dos, modèle de tresses de La Teranga à Saly"},
+ {cat:"tresses",name:"Demi-attache",desc:"Le haut tressé, le bas libre et bouclé : le charme des tresses avec la douceur des longueurs. Le modèle préféré des ados — et de leurs mamans.",price:"Dès 12 000 FCFA",img:"f-406273076472.jpg",alt:"Demi-attache tressée avec longueurs bouclées libres, modèle de tresses de La Teranga à Saly"},
+ {cat:"tresses",name:"Tresse africaine",desc:"La tradition sénégalaise dans les règles de l'art, réalisée par des tresseuses professionnelles : une coiffure soignée, respectueuse du cuir chevelu, qui dure.",price:"Dès 10 000 FCFA",img:"f-68cfcd84421a.jpg",alt:"Tresse africaine traditionnelle en cours de réalisation par une tresseuse de La Teranga"},
+ {cat:"tresses",name:"Chignon tressé",desc:"Toutes les tresses relevées en un chignon élégant : parfait pour une soirée, un mariage, ou simplement pour dégager la nuque sous le soleil de Saly.",price:"Dès 8 000 FCFA",img:"f-7e74f5938716.jpg",alt:"Chignon tressé relevé, vu de dos, modèle de tresses de La Teranga à Saly"},
+ {cat:"tresses",name:"Sénégalaise twist",desc:"Les vanilles torsadées à la sénégalaise, souples et brillantes, avec du mouvement. Un modèle confortable, facile à vivre du matin à la plage au soir en terrasse.",price:"Dès 12 000 FCFA",img:"f-8ee3247747bf.jpg",alt:"Sénégalaise twist, vanilles torsadées épaisses, modèle de tresses de La Teranga à Saly"},
+ {cat:"tresses",name:"Queue de cheval",desc:"Les nattes se rejoignent en une longue queue de cheval tressée : sportive, chic, et zéro souci dans l'eau comme sous le soleil de la Petite Côte.",price:"Dès 8 000 FCFA",img:"f-6d37aa9825dd.jpg",alt:"Queue de cheval tressée haute, modèle de tresses de La Teranga à Saly"},
+ {cat:"tresses",name:"Pour petites filles",desc:"Des modèles doux et adaptés aux enfants, réalisés avec patience et sans tirer : nattes, perles et petits motifs pour repartir de Saly avec le sourire — et de beaux souvenirs.",price:"Dès 5 000 FCFA",img:"f-12f655107163.jpg",alt:"Une tresseuse de La Teranga tressant avec douceur les cheveux d'une petite fille souriante, à Saly"},
+ {cat:"barbershop",name:"Coupe signature",desc:"Coupe aux ciseaux et à la tondeuse, finitions au cordeau : dégradé net, contours propres, coiffage de finition. Vous ressortez impeccable, prêt pour la soirée.",price:"Dès 5 000 FCFA",img:"f-30a035d573a4.jpg",alt:"Un barbier réalisant un dégradé précis à la tondeuse sur un client en barbershop"},
+ {cat:"barbershop",name:"Taille de barbe & finitions",desc:"Barbe sculptée à la tondeuse et au rasoir, serviette chaude et soin après-rasage : la barbe devient votre signature, nette plusieurs jours.",price:"Dès 3 000 FCFA",img:"f-4563454a48c8.jpg",alt:"Un barbier sculptant la barbe d'un client au rasoir dans un barbershop haut de gamme"},
+ {cat:"barbershop",name:"Conseil visagiste",desc:"Avant de couper, on regarde : forme du visage, nature du cheveu, style de vie. Le coiffeur visagiste vous conseille LA coupe qui vous va — puis la réalise.",price:"Dès 10 000 FCFA",img:"f-30a035d573a4.jpg",alt:"Gros plan sur une coupe travaillée au peigne et à la tondeuse, conseil visagiste en barbershop"},
+ {cat:"barbershop",name:"Formule complète coupe + barbe",desc:"Le rituel complet : coupe signature, taille de barbe, serviette chaude et finitions. Un vrai moment pour ressortir comme neuf — à Saly, à Dakar ou à domicile.",price:"Dès 7 500 FCFA",img:"f-4563454a48c8.jpg",alt:"Le rituel complet du barbershop : client installé au fauteuil pendant la taille de barbe"},
+ {cat:"massage",name:"Massage relaxant",desc:"Le grand classique anti-stress : manœuvres lentes et enveloppantes aux huiles, pour relâcher le corps et l'esprit. Après le vol, après la plage, ou juste pour le plaisir.",price:"Dès 20 000 FCFA",img:"f-84f5776cf7cf.jpg",alt:"Massage relaxant des épaules dans un spa apaisant, serviettes et bougies"},
+ {cat:"massage",name:"Massage tonique & récupérateur",desc:"Plus appuyé, il dénoue les tensions du dos, des épaules et des jambes : l'allié des voyageurs, des sportifs et des lendemains d'excursion ou de jet-ski.",price:"Dès 25 000 FCFA",img:"f-c99da01e342d.jpg",alt:"Massage dans un spa aux bougies, ambiance de détente profonde"},
+ {cat:"massage",name:"Massage en duo",desc:"Deux tables, deux praticiens, un moment à deux : en couple ou entre amies, à l'hôtel, en villa ou dans un spa partenaire. La parenthèse qui fait les beaux souvenirs.",price:"Dès 35 000 FCFA",img:"f-e495a432af44.jpg",alt:"Soin du visage et massage crânien aux bougies, moment de détente à deux"},
+ {cat:"massage",name:"Rituel après-plage",desc:"Après une journée de soleil et de mer : hydratation, massage doux et soin apaisant pour la peau. Le rituel qui clôture une journée à Saly en beauté.",price:"Dès 15 000 FCFA",img:"f-84f5776cf7cf.jpg",alt:"Rituel après-plage : massage doux et soin apaisant après une journée de soleil"},
+ {cat:"ongles",name:"Manucure prestige",desc:"Le soin complet des mains : limage et mise en forme, soin des cuticules, hydratation, massage des mains et pose de vernis classique dans la teinte de votre choix. Des mains impeccables, douces et nettes — la finition qui se voit sur chaque photo.",price:"Dès 8 000 FCFA",img:"f-9ba8781630ea.jpg",alt:"Une prothésiste ongulaire appliquant un vernis nude au pinceau fin sur la main d'une cliente, dans un salon de beauté lumineux aux tons dorés"},
+ {cat:"ongles",name:"Pose de vernis semi-permanent",desc:"La couleur qui tient tout le séjour — et bien après : préparation douce de l'ongle, base, deux couches de couleur et top coat brillant, séchage LED. Aucun éclat à la plage, au jet-ski ni en soirée.",price:"Dès 10 000 FCFA",img:"f-484f4b6b1d38.jpg",alt:"Mains aux ongles longs en amande, vernis nude glossy impeccable, bijoux dorés, dans un salon haut de gamme"},
+ {cat:"ongles",name:"Pédicure spa",desc:"Le rituel complet pour des pieds de vacances : bain apaisant, gommage, soin des ongles et des cuticules, massage hydratant et pose de vernis. Vous ressortez légère, prête pour les sandales et le sable de Saly.",price:"Dès 10 000 FCFA",img:"f-9cbef60dc817.jpg",alt:"Pédicure spa en cours : bain de pieds fleuri et soin des pieds dans un cadre de spa apaisant"},
+ {cat:"ongles",name:"Nail art & pose complète",desc:"French revisitée, détails dorés, motifs dessinés au pinceau fin ou pose complète d'extensions : une création sur mesure, dessinée avec vous avant de commencer. Pour une soirée, un mariage — ou juste pour le plaisir d'avoir des ongles qu'on remarque.",price:"Dès 15 000 FCFA",img:"f-9ba8781630ea.jpg",alt:"Nail art en cours de réalisation au pinceau fin, détails dorés sur vernis nude, dans un salon de beauté prestige"},
+ {cat:"boulangerie",name:"Petit-déjeuner livré",desc:"Le réveil en douceur : croissants et pains au chocolat encore tièdes, pain frais, beurre, confitures, jus d'orange pressé et café ou thé — livrés à votre hôtel ou votre villa à l'heure choisie. Vous n'avez qu'à ouvrir la porte.",price:"Dès 7 500 FCFA",img:"f-01782ee27e85.jpg",alt:"Plateau de petit-déjeuner servi au lit : café et croissants dorés, dans une chambre d'hôtel lumineuse"},
+ {cat:"boulangerie",name:"Corbeille de pains & viennoiseries",desc:"La corbeille généreuse pour la table du matin ou le goûter : assortiment de viennoiseries pur beurre, brioche, pains de campagne et pains spéciaux des meilleures fournées artisanales de Dakar et Saly.",price:"Dès 5 000 FCFA",img:"f-c8058febb333.jpg",alt:"Comptoir de boulangerie artisanale : croissants dorés, pains au chocolat, croissants aux amandes et pains de campagne au levain"},
+ {cat:"boulangerie",name:"Pâtisseries fines",desc:"Éclairs, tartelettes, millefeuilles, entremets et créations de saison des pâtissiers sélectionnés : la boîte qui fait son effet au dessert, au goûter ou pour offrir. Assortiment composé selon vos goûts.",price:"Dès 6 000 FCFA",img:"f-39475b7db3d7.jpg",alt:"Vitrine de pâtisserie fine : entremets, tartelettes et petits gâteaux colorés présentés avec soin"},
+ {cat:"boulangerie",name:"Brunch prestige",desc:"Le brunch complet dressé chez vous : viennoiseries, pains et confitures, œufs et fromages, fruits frais, jus pressés, café et thé — et la table dressée si vous le souhaitez. Pour les dimanches en villa et les matins qui comptent.",price:"Dès 15 000 FCFA",img:"f-01782ee27e85.jpg",alt:"Brunch élégant : plateau garni de viennoiseries, café et jus frais, servi dans un cadre lumineux"},
+ {cat:"boulangerie",name:"Gâteau sur commande",desc:"Anniversaire, mariage, baptême ou simple envie : un gâteau créé sur commande par un pâtissier sélectionné — parfum, taille, décor et inscription composés avec vous, livraison à l'heure de la fête.",price:"Dès 20 000 FCFA",img:"f-39475b7db3d7.jpg",alt:"Pâtissier présentant des gâteaux fins en vitrine, créations colorées et soignées"},
+ {cat:"nautique",name:"Jet-ski encadré",desc:"Initiation ou balade en jet-ski au large de Saly, encadrée par un moniteur de la base : briefing, gilet, et les sensations de l'Atlantique en toute sécurité.",price:"Dès 15 000 FCFA",img:"f-d19da612c11b.jpg",alt:"Jet-ski au large d'un resort de Saly, eau turquoise et plage de la Petite Côte"},
+ {cat:"nautique",name:"Sortie en mer en bateau",desc:"Bateau avec skipper depuis la base de Saly : baignade au large, balade le long de la Petite Côte ou sortie au coucher du soleil, à votre rythme.",price:"Dès 50 000 FCFA",img:"f-c5db54fd5951.jpg",alt:"Bateau privé sur l'océan au coucher du soleil, sortie en mer depuis Saly"},
+ {cat:"nautique",name:"Pêche en mer depuis Saly",desc:"Sortie de pêche au large de Saly avec l'équipage de la base et le matériel fourni : du débutant au pêcheur confirmé, vos prises peuvent être grillées au retour.",price:"Dès 40 000 FCFA",img:"f-0f82a9f7e312.jpg",alt:"Bateau de pêche sportive lancé sur l'océan, sortie de pêche depuis Saly"},
+ {cat:"nautique",name:"Journée plage à la base",desc:"Installez-vous pour la journée à la base, Plage du Safari : la plage, la baignade et toutes les activités nautiques proposées sur place. La journée Saly complète, sans bouger.",price:"Dès 5 000 FCFA",img:"f-59a76b08ab9d.jpg",alt:"La plage de Saly, transats et parasols sous les palmiers face à l'océan"}
 ];
 
 var EXCURSIONS = [
@@ -1341,7 +1511,44 @@ function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").rep
    décocher. Les suppléments cochés partent avec la prestation dans
    « Ma demande », puis dans le devis envoyé — le parcours complet,
    de la fiche jusqu'à l'envoi, comme sur le site initial. */
-var SVC_DETAIL = {"Accueil VIP à l'aéroport AIBD": {"points": ["Agent dédié dès la sortie de l'avion", "Fast-track aux contrôles de police et de douane", "Salon VIP et rafraîchissements en attendant les bagages", "Chauffeur en attente, pancarte à votre nom"], "options": ["Vol de nuit ou arrivée tardive", "Passager en mobilité réduite", "Enfants en bas âge dans le groupe", "Enchaîner avec un transfert longue distance"]}, "Transfert aéroport premium": {"points": ["Suivi de vol : le chauffeur s'adapte à votre retard", "Péages, attente et bagages inclus", "Prix fixe confirmé avant le départ", "Chauffeurs vérifiés, notés après chaque course"], "options": ["Siège bébé ou rehausseur", "Arrêt en route (change, courses, hôtel…)", "Transfert retour à programmer dès maintenant", "Panier d'accueil sénégalais à l'arrivée"]}, "Chauffeur privé à la journée": {"points": ["Chauffeur vérifié, discret et ponctuel", "Véhicule climatisé récent, carburant et péages inclus", "Itinéraire libre, modifiable en cours de journée", "Eau fraîche et chargeurs à bord"], "options": ["Journée complète (10 h) ou demi-journée", "Sortie en soirée incluse", "Un guide en plus du chauffeur", "Plusieurs jours de suite"]}, "Mise à disposition longue durée": {"points": ["Un seul chauffeur dédié, joignable en direct", "Véhicule au choix : berline, SUV ou van", "Facturation simple, au forfait", "Remplacement garanti en cas d'imprévu"], "options": ["Mission professionnelle ou tournage", "Déplacements hors de Dakar prévus", "Chauffeur disponible 7j/7", "Véhicule supplémentaire pour l'équipe"]}, "Location de voiture de luxe": {"points": ["Véhicules récents, contrôlés avant chaque location", "Livraison à l'hôtel, à l'aéroport ou en villa", "Assurance et kilométrage définis à l'avance, sans surprise", "Chauffeur mobilisable à tout moment"], "options": ["Avec chauffeur (recommandé)", "Sans chauffeur — permis international", "Location à la semaine ou au mois", "Livraison directement à l'aéroport AIBD"]}, "Hélicoptère privé": {"points": ["Opérateurs certifiés, vols déclarés", "Transferts au sol coordonnés par la conciergerie", "Briefing sécurité avant chaque vol", "Report sans frais si la météo empêche de voler"], "options": ["Survol découverte de Dakar", "Liaison vers Saly ou Saint-Louis", "Occasion spéciale à bord (demande en mariage…)", "Photographe ou vidéaste embarqué"]}, "Bateau privé & navette maritime": {"points": ["Équipage professionnel, gilets pour tous", "Horaires libres, départ à votre rythme", "Boissons fraîches à bord", "Report sans frais si la mer ne permet pas de sortir"], "options": ["Traversée privée vers Gorée", "Journée aux îles de la Madeleine", "Déjeuner de poissons grillés à bord", "Liaison vers la Casamance"]}, "Hôtels & résidences": {"points": ["Adresses visitées et sélectionnées par notre équipe", "Avantages négociés : petit-déjeuner, surclassement, départ tardif", "Un seul interlocuteur pour tout le séjour", "Le tarif annoncé est le tarif payé, sans frais cachés"], "options": ["Chambre avec vue mer", "Arrivée très tôt ou départ tardif", "Chambres communicantes pour la famille", "Demi-pension ou pension complète"]}, "Villa privée avec personnel": {"points": ["Villas visitées et vérifiées par notre équipe", "Personnel de confiance, encadré par la conciergerie", "Courses d'arrivée faites avant votre venue", "Assistance 7j/7 pendant tout le séjour"], "options": ["Cuisinière à temps plein", "Chef privé pour un dîner spécial", "Ménage quotidien renforcé", "Voiture avec chauffeur attitrée à la villa"]}, "Chef privé à domicile": {"points": ["Chefs sélectionnés, habitués aux cuisines privées", "Courses et produits frais du marché inclus", "Menu construit avec vous à l'avance", "Service à table et rangement compris"], "options": ["Menu gastronomique en plusieurs services", "Grillades de poissons et fruits de mer", "Cuisine sénégalaise traditionnelle", "Pâtisserie ou gâteau d'occasion"]}, "Restaurant & table difficile": {"points": ["Réponse rapide, même pour le soir même", "Réservation en votre nom, confirmation écrite", "Conseil honnête selon l'occasion et le quartier", "Transfert aller-retour ajoutable en un message"], "options": ["Table pour une occasion spéciale", "Grande tablée — 8 personnes et plus", "Transfert aller-retour inclus", "Bouteille ou gâteau préparé à l'avance"]}, "Traiteur & dîner privé": {"points": ["Un seul interlocuteur, du devis au dernier verre", "Équipes habituées aux événements privés", "Menu validé avec vous à l'avance", "Installation et rangement complets"], "options": ["Méchoui ou grillades en extérieur", "Service à table avec maîtres d'hôtel", "Décoration florale et mise en place", "Animation musicale pendant le dîner"]}, "Excursions privées": {"points": ["Départ depuis votre hôtel ou votre villa", "Guide privé, jamais de groupe imposé", "Horaires adaptés à votre rythme", "Prix confirmé avant le départ, sans surprise"], "options": ["Excursion combinée sur 2 jours", "Prise en charge depuis Saly", "Déjeuner premium inclus", "Reportage photo de la journée"]}, "Yacht & sortie en mer privée": {"points": ["Équipage professionnel, gilets pour tous", "Déjeuner et boissons fraîches à bord", "Itinéraire adapté à la météo du jour", "Report sans frais si la mer est mauvaise"], "options": ["Sortie au coucher de soleil", "Pêche ou snorkeling pendant la sortie", "DJ ou musicien à bord", "Champagne et mise en scène pour une demande"]}, "Pêche sportive": {"points": ["Équipage local expérimenté", "Matériel de pêche complet fourni", "Boissons et casse-croûte à bord", "Vos prises préparées ou emportées, à votre choix"], "options": ["Sortie demi-journée, le matin", "Sortie journée complète", "Départ depuis Saly", "Prises grillées au retour au port"]}, "Golf": {"points": ["Départs réservés aux horaires demandés", "Matériel de location récent et complet", "Transfert hôtel–parcours coordonné", "Parcours conseillés selon votre niveau"], "options": ["Cours avec un professionnel", "Location de chariot ou voiturette", "Parcours 18 trous à Saly", "Journée golf et déjeuner au club-house"]}, "Billetterie spectacles & événements": {"points": ["Places officielles, jamais de marché noir", "Accès VIP recherché quand il existe", "Places livrées à l'hôtel ou remises en main propre", "Transfert pour la soirée ajoutable"], "options": ["Places VIP ou loge", "Groupe ou grande tablée", "Transfert retour de nuit", "Dîner avant le spectacle"]}, "Spa & massage à domicile": {"points": ["Praticiens sélectionnés et de confiance", "Matériel complet apporté sur place", "Créneau choisi par vous, même en soirée", "Duo possible pour les couples"], "options": ["Massage en duo", "Formule longue, 90 minutes", "Hammam et gommage", "Manucure ou pédicure en plus"]}, "Coiffeur & barbier à domicile": {"points": ["Professionnels recommandés et vérifiés", "Matériel désinfecté, produits de qualité", "À l'heure exacte, sans attente au salon", "Photos de modèles possibles à l'avance"], "options": ["Tresses ou coiffure protectrice", "Taille de barbe traditionnelle", "Coupe pour enfant", "Groupe — mariage ou événement"]}, "Maquillage & mise en beauté": {"points": ["Professionnelles sélectionnées, produits haut de gamme", "Essai possible avant le jour J", "À domicile, à l'heure de votre choix", "Retouches prévues pour les longues soirées"], "options": ["Maquillage mariée, avec essai", "Mise en beauté pour shooting photo", "Manucure et pédicure complètes", "Coiffure en plus du maquillage"]}, "Baby-sitting & garde d'enfants": {"points": ["Baby-sitters vérifiées et recommandées", "Références de familles disponibles", "Des nouvelles régulières pendant la garde", "Horaires libres, journée ou soirée"], "options": ["Garde en soirée", "Garde pendant une excursion", "Plusieurs enfants", "Baby-sitter parlant anglais"]}, "Sécurité rapprochée": {"points": ["Agents professionnels et discrets", "Mission définie à l'avance, en toute confidentialité", "Coordination avec votre chauffeur", "Disponible jour et nuit"], "options": ["Protection pour un événement", "Accompagnement de nuit", "Plusieurs agents", "Mission de plusieurs jours"]}, "Personal shopper & artisanat d'art": {"points": ["Ateliers et artisans sélectionnés", "Juste prix, sans commission cachée", "Aucune obligation d'achat", "Expédition de vos achats organisée si besoin"], "options": ["Tissus et couture sur mesure", "Art et sculptures pour la maison", "Cadeaux pour la famille", "Envoi international de vos achats"]}, "Anniversaire privé": {"points": ["Un seul interlocuteur pour tous les prestataires", "Devis détaillé, validé avant tout engagement", "Coordination complète le jour J", "Plan B prévu en cas de pluie"], "options": ["Anniversaire surprise", "Thème et décoration personnalisés", "Photographe ou vidéaste", "Feu d'artifice ou spectacle"]}, "Mariage au Sénégal": {"points": ["Lieux visités et prestataires vérifiés", "Un coordinateur dédié, du premier rendez-vous au jour J", "Devis détaillé, sans frais cachés", "Hébergement et transferts des invités coordonnés"], "options": ["Cérémonie traditionnelle sénégalaise", "Week-end complet pour les invités", "Séance photo à Gorée ou au Lac Rose", "Lune de miel organisée dans la foulée"]}, "Demande en mariage": {"points": ["Repérage du lieu fait à l'avance", "Photographe discret, présent sans être vu", "Plan de secours si la météo change", "Tout reste secret jusqu'au bout"], "options": ["Demande au coucher de soleil à Lompoul", "Dîner privé juste après le oui", "Vidéaste pour revivre la scène", "Fleurs et champagne préparés sur place"]}, "Soirée privée, DJ & musiciens": {"points": ["Artistes professionnels, playlist préparée avec vous", "Sonorisation et lumières incluses", "Installation et tests avant la soirée", "Coordination avec le lieu et le traiteur"], "options": ["Groupe live mbalax ou acoustique", "Percussions et danseurs", "Karaoké géant", "Soirée prolongée après minuit"]}, "Préparation du retour au pays": {"points": ["Préparation complète avant votre départ", "Logement visité et vérifié en vidéo", "Un interlocuteur unique, avant et pendant", "Assistance 7j/7 une fois sur place"], "options": ["Recherche de logement longue durée", "Démarches locales et comptes à ouvrir", "Écoles et crèches : visites organisées", "Accueil de la famille à l'aéroport"]}, "Gestion de biens à distance": {"points": ["Compte rendu photo et vidéo le jour même", "Visites annoncées ou surprises, selon votre choix", "Devis d'artisans collectés et comparés", "Aucune décision prise sans votre accord"], "options": ["Suivi de chantier hebdomadaire", "Vérification avant un achat", "Rendez-vous notaire ou administration", "État des lieux complet en vidéo"]}, "Assistance administrative & démarches": {"points": ["Interlocuteur de confiance, sur place", "Compte rendu à chaque étape", "Files et rendez-vous gérés pour vous", "Documents transmis en copie sécurisée"], "options": ["Démarche urgente", "Plusieurs dossiers en parallèle", "Accompagnement à un rendez-vous officiel", "Suivi jusqu'à l'obtention du document"]}, "Interprète & accompagnement": {"points": ["Interprètes de confiance et discrets", "Briefing avant chaque rendez-vous", "Connaissance des codes et usages locaux", "Compte rendu écrit si besoin"], "options": ["Rendez-vous professionnel", "Démarche administrative", "Journée complète d'accompagnement", "Interprétation par téléphone en amont"]}, "Guide privé & city tour": {"points": ["Guides certifiés et passionnés", "Itinéraire adapté à vos envies du jour", "Rythme libre, arrêts où vous voulez", "Bons plans locaux, loin des circuits imposés"], "options": ["City tour d'une demi-journée", "Journée complète avec Gorée", "Guide parlant anglais", "Visite axée histoire et mémoire"]}};
+var SVC_DETAIL = {"Accueil VIP à l'aéroport AIBD": {"points": ["Agent dédié dès la sortie de l'avion", "Fast-track aux contrôles de police et de douane", "Salon VIP et rafraîchissements en attendant les bagages", "Chauffeur en attente, pancarte à votre nom"], "options": ["Vol de nuit ou arrivée tardive", "Passager en mobilité réduite", "Enfants en bas âge dans le groupe", "Enchaîner avec un transfert longue distance"]}, "Transfert aéroport premium": {"points": ["Suivi de vol : le chauffeur s'adapte à votre retard", "Péages, attente et bagages inclus", "Prix fixe confirmé avant le départ", "Chauffeurs vérifiés, notés après chaque course"], "options": ["Siège bébé ou rehausseur", "Arrêt en route (change, courses, hôtel…)", "Transfert retour à programmer dès maintenant", "Panier d'accueil sénégalais à l'arrivée"]}, "Chauffeur privé à la journée": {"points": ["Chauffeur vérifié, discret et ponctuel", "Véhicule climatisé récent, carburant et péages inclus", "Itinéraire libre, modifiable en cours de journée", "Eau fraîche et chargeurs à bord"], "options": ["Journée complète (10 h) ou demi-journée", "Sortie en soirée incluse", "Un guide en plus du chauffeur", "Plusieurs jours de suite"]}, "Mise à disposition longue durée": {"points": ["Un seul chauffeur dédié, joignable en direct", "Véhicule au choix : berline, SUV ou van", "Facturation simple, au forfait", "Remplacement garanti en cas d'imprévu"], "options": ["Mission professionnelle ou tournage", "Déplacements hors de Dakar prévus", "Chauffeur disponible 7j/7", "Véhicule supplémentaire pour l'équipe"]}, "Location de voiture de luxe": {"points": ["Véhicules récents, contrôlés avant chaque location", "Livraison à l'hôtel, à l'aéroport ou en villa", "Assurance et kilométrage définis à l'avance, sans surprise", "Chauffeur mobilisable à tout moment"], "options": ["Avec chauffeur (recommandé)", "Sans chauffeur — permis international", "Location à la semaine ou au mois", "Livraison directement à l'aéroport AIBD"]}, "Hélicoptère privé": {"points": ["Opérateurs certifiés, vols déclarés", "Transferts au sol coordonnés par la conciergerie", "Briefing sécurité avant chaque vol", "Report sans frais si la météo empêche de voler"], "options": ["Survol découverte de Dakar", "Liaison vers Saly ou Saint-Louis", "Occasion spéciale à bord (demande en mariage…)", "Photographe ou vidéaste embarqué"]}, "Bateau privé & navette maritime": {"points": ["Équipage professionnel, gilets pour tous", "Horaires libres, départ à votre rythme", "Boissons fraîches à bord", "Report sans frais si la mer ne permet pas de sortir"], "options": ["Traversée privée vers Gorée", "Journée aux îles de la Madeleine", "Déjeuner de poissons grillés à bord", "Liaison vers la Casamance"]}, "Hôtels & résidences": {"points": ["Adresses visitées et sélectionnées par notre équipe", "Avantages négociés : petit-déjeuner, surclassement, départ tardif", "Un seul interlocuteur pour tout le séjour", "Le tarif annoncé est le tarif payé, sans frais cachés"], "options": ["Chambre avec vue mer", "Arrivée très tôt ou départ tardif", "Chambres communicantes pour la famille", "Demi-pension ou pension complète"]}, "Villa privée avec personnel": {"points": ["Villas visitées et vérifiées par notre équipe", "Personnel de confiance, encadré par la conciergerie", "Courses d'arrivée faites avant votre venue", "Assistance 7j/7 pendant tout le séjour"], "options": ["Cuisinière à temps plein", "Chef privé pour un dîner spécial", "Ménage quotidien renforcé", "Voiture avec chauffeur attitrée à la villa"]}, "Chef privé à domicile": {"points": ["Chefs sélectionnés, habitués aux cuisines privées", "Courses et produits frais du marché inclus", "Menu construit avec vous à l'avance", "Service à table et rangement compris"], "options": ["Menu gastronomique en plusieurs services", "Grillades de poissons et fruits de mer", "Cuisine sénégalaise traditionnelle", "Pâtisserie ou gâteau d'occasion"]}, "Restaurant & table difficile": {"points": ["Réponse rapide, même pour le soir même", "Réservation en votre nom, confirmation écrite", "Conseil honnête selon l'occasion et le quartier", "Transfert aller-retour ajoutable en un message"], "options": ["Table pour une occasion spéciale", "Grande tablée — 8 personnes et plus", "Transfert aller-retour inclus", "Bouteille ou gâteau préparé à l'avance"]}, "Traiteur & dîner privé": {"points": ["Un seul interlocuteur, du devis au dernier verre", "Équipes habituées aux événements privés", "Menu validé avec vous à l'avance", "Installation et rangement complets"], "options": ["Méchoui ou grillades en extérieur", "Service à table avec maîtres d'hôtel", "Décoration florale et mise en place", "Animation musicale pendant le dîner"]}, "Yacht & sortie en mer privée": {"points": ["Équipage professionnel, gilets pour tous", "Déjeuner et boissons fraîches à bord", "Itinéraire adapté à la météo du jour", "Report sans frais si la mer est mauvaise"], "options": ["Sortie au coucher de soleil", "Pêche ou snorkeling pendant la sortie", "DJ ou musicien à bord", "Champagne et mise en scène pour une demande"]}, "Pêche sportive": {"points": ["Équipage local expérimenté", "Matériel de pêche complet fourni", "Boissons et casse-croûte à bord", "Vos prises préparées ou emportées, à votre choix"], "options": ["Sortie demi-journée, le matin", "Sortie journée complète", "Départ depuis Saly", "Prises grillées au retour au port"]}, "Golf": {"points": ["Départs réservés aux horaires demandés", "Matériel de location récent et complet", "Transfert hôtel–parcours coordonné", "Parcours conseillés selon votre niveau"], "options": ["Cours avec un professionnel", "Location de chariot ou voiturette", "Parcours 18 trous à Saly", "Journée golf et déjeuner au club-house"]}, "Billetterie spectacles & événements": {"points": ["Places officielles, jamais de marché noir", "Accès VIP recherché quand il existe", "Places livrées à l'hôtel ou remises en main propre", "Transfert pour la soirée ajoutable"], "options": ["Places VIP ou loge", "Groupe ou grande tablée", "Transfert retour de nuit", "Dîner avant le spectacle"]}, "Spa & massage à domicile": {"points": ["Praticiens sélectionnés et de confiance", "Matériel complet apporté sur place", "Créneau choisi par vous, même en soirée", "Duo possible pour les couples"], "options": ["Massage en duo", "Formule longue, 90 minutes", "Hammam et gommage", "Manucure ou pédicure en plus"]}, "Coiffeur & barbier à domicile": {"points": ["Professionnels recommandés et vérifiés", "Matériel désinfecté, produits de qualité", "À l'heure exacte, sans attente au salon", "Photos de modèles possibles à l'avance"], "options": ["Tresses ou coiffure protectrice", "Taille de barbe traditionnelle", "Coupe pour enfant", "Groupe — mariage ou événement"]}, "Maquillage & mise en beauté": {"points": ["Professionnelles sélectionnées, produits haut de gamme", "Essai possible avant le jour J", "À domicile, à l'heure de votre choix", "Retouches prévues pour les longues soirées"], "options": ["Maquillage mariée, avec essai", "Mise en beauté pour shooting photo", "Manucure et pédicure complètes", "Coiffure en plus du maquillage"]}, "Baby-sitting & garde d'enfants": {"points": ["Baby-sitters vérifiées et recommandées", "Références de familles disponibles", "Des nouvelles régulières pendant la garde", "Horaires libres, journée ou soirée"], "options": ["Garde en soirée", "Garde pendant une excursion", "Plusieurs enfants", "Baby-sitter parlant anglais"]}, "Sécurité rapprochée": {"points": ["Agents professionnels et discrets", "Mission définie à l'avance, en toute confidentialité", "Coordination avec votre chauffeur", "Disponible jour et nuit"], "options": ["Protection pour un événement", "Accompagnement de nuit", "Plusieurs agents", "Mission de plusieurs jours"]}, "Personal shopper & artisanat d'art": {"points": ["Ateliers et artisans sélectionnés", "Juste prix, sans commission cachée", "Aucune obligation d'achat", "Expédition de vos achats organisée si besoin"], "options": ["Tissus et couture sur mesure", "Art et sculptures pour la maison", "Cadeaux pour la famille", "Envoi international de vos achats"]}, "Anniversaire privé": {"points": ["Un seul interlocuteur pour tous les prestataires", "Devis détaillé, validé avant tout engagement", "Coordination complète le jour J", "Plan B prévu en cas de pluie"], "options": ["Anniversaire surprise", "Thème et décoration personnalisés", "Photographe ou vidéaste", "Feu d'artifice ou spectacle"]}, "Mariage au Sénégal": {"points": ["Lieux visités et prestataires vérifiés", "Un coordinateur dédié, du premier rendez-vous au jour J", "Devis détaillé, sans frais cachés", "Hébergement et transferts des invités coordonnés"], "options": ["Cérémonie traditionnelle sénégalaise", "Week-end complet pour les invités", "Séance photo à Gorée ou au Lac Rose", "Lune de miel organisée dans la foulée"]}, "Demande en mariage": {"points": ["Repérage du lieu fait à l'avance", "Photographe discret, présent sans être vu", "Plan de secours si la météo change", "Tout reste secret jusqu'au bout"], "options": ["Demande au coucher de soleil à Lompoul", "Dîner privé juste après le oui", "Vidéaste pour revivre la scène", "Fleurs et champagne préparés sur place"]}, "Soirée privée, DJ & musiciens": {"points": ["Artistes professionnels, playlist préparée avec vous", "Sonorisation et lumières incluses", "Installation et tests avant la soirée", "Coordination avec le lieu et le traiteur"], "options": ["Groupe live mbalax ou acoustique", "Percussions et danseurs", "Karaoké géant", "Soirée prolongée après minuit"]}, "Préparation du retour au pays": {"points": ["Préparation complète avant votre départ", "Logement visité et vérifié en vidéo", "Un interlocuteur unique, avant et pendant", "Assistance 7j/7 une fois sur place"], "options": ["Recherche de logement longue durée", "Démarches locales et comptes à ouvrir", "Écoles et crèches : visites organisées", "Accueil de la famille à l'aéroport"]}, "Gestion de biens à distance": {"points": ["Compte rendu photo et vidéo le jour même", "Visites annoncées ou surprises, selon votre choix", "Devis d'artisans collectés et comparés", "Aucune décision prise sans votre accord"], "options": ["Suivi de chantier hebdomadaire", "Vérification avant un achat", "Rendez-vous notaire ou administration", "État des lieux complet en vidéo"]}, "Assistance administrative & démarches": {"points": ["Interlocuteur de confiance, sur place", "Compte rendu à chaque étape", "Files et rendez-vous gérés pour vous", "Documents transmis en copie sécurisée"], "options": ["Démarche urgente", "Plusieurs dossiers en parallèle", "Accompagnement à un rendez-vous officiel", "Suivi jusqu'à l'obtention du document"]}, "Interprète & accompagnement": {"points": ["Interprètes de confiance et discrets", "Briefing avant chaque rendez-vous", "Connaissance des codes et usages locaux", "Compte rendu écrit si besoin"], "options": ["Rendez-vous professionnel", "Démarche administrative", "Journée complète d'accompagnement", "Interprétation par téléphone en amont"]}, "Guide privé & city tour": {"points": ["Guides certifiés et passionnés", "Itinéraire adapté à vos envies du jour", "Rythme libre, arrêts où vous voulez", "Bons plans locaux, loin des circuits imposés"], "options": ["City tour d'une demi-journée", "Journée complète avec Gorée", "Guide parlant anglais", "Visite axée histoire et mémoire"]}};
+/* Détail des fiches des nouvelles catégories (Tresses, Barbershop,
+   Massage, Ongles, Boulangerie, Base Nautique) — mêmes points et
+   mêmes suppléments que le site Teranga Prestige de base. */
+Object.assign(SVC_DETAIL, {
+"L'expérience Tresses by La Teranga": {"points": ["Tresseuses sénégalaises professionnelles, à la Base Nautique La Teranga, Plage du Safari à Saly", "Sans rendez-vous, ouvert tous les jours de 9 h à 20 h — femmes, ados et enfants", "Savoir-faire sénégalais, produits de qualité, respect du cuir chevelu", "Prix « dès » affichés ; le tarif exact est confirmé selon la longueur et les mèches choisies"], "options": ["Modèle choisi sur place avec la tresseuse", "Mèches fournies par la base", "Perles et accessoires dans les tresses", "Photo souvenir face à la mer"]},
+"Nattes collées": {"points": ["Dessinées selon la forme de votre visage", "Nettes et durables, même à la plage", "Respect du cuir chevelu, sans tirer"], "options": ["Motif personnalisé (courbes, étoile…)", "Mèches fournies par la base", "Perles et accessoires"]},
+"Box braids": {"points": ["Tresses libres, souples et légères", "À porter lâchées, attachées ou relevées", "Tiennent tout le séjour — et bien après le retour"], "options": ["Longueur au-delà des épaules", "Mèches fournies par la base", "Effet ombré ou couleur"]},
+"Feed-in braids": {"points": ["Départ fin et naturel, sans démarcation", "Protège vos cheveux pendant toutes les vacances", "Rendu élégant qui s'épaissit en douceur"], "options": ["Mèches fournies par la base", "Motif personnalisé", "Perles et accessoires"]},
+"Nattes créatives": {"points": ["Motifs en étoile, courbes et dessins libres", "Un modèle unique, composé rien que pour vous", "Le modèle qui se voit sur toutes les photos"], "options": ["Dessin sur mesure avec la tresseuse", "Mèches fournies par la base", "Perles et accessoires"]},
+"Demi-attache": {"points": ["Le haut tressé, le bas libre et bouclé", "Le charme des tresses avec la douceur des longueurs", "Le modèle préféré des ados — et de leurs mamans"], "options": ["Longueurs bouclées fournies", "Mèches fournies par la base", "Perles et accessoires"]},
+"Tresse africaine": {"points": ["La tradition sénégalaise dans les règles de l'art", "Réalisée par des tresseuses professionnelles", "Coiffure soignée, respectueuse du cuir chevelu, qui dure"], "options": ["Mèches fournies par la base", "Perles et accessoires", "Modèle pour enfant assorti"]},
+"Chignon tressé": {"points": ["Toutes les tresses relevées en un chignon élégant", "Parfait pour une soirée ou un mariage", "Dégage la nuque sous le soleil de Saly"], "options": ["Voile ou accessoire de soirée", "Mèches fournies par la base", "Maquillage de soirée en plus"]},
+"Sénégalaise twist": {"points": ["Vanilles torsadées à la sénégalaise, souples et brillantes", "Du mouvement, du matin à la plage au soir en terrasse", "Modèle confortable et facile à vivre"], "options": ["Longueur au-delà des épaules", "Mèches fournies par la base", "Effet ombré ou couleur"]},
+"Queue de cheval": {"points": ["Les nattes réunies en une longue queue de cheval tressée", "Sportive et chic à la fois", "Zéro souci dans l'eau comme sous le soleil"], "options": ["Mèches fournies par la base", "Perles et accessoires", "Longueur extra"]},
+"Pour petites filles": {"points": ["Modèles doux et adaptés aux enfants", "Réalisés avec patience et sans tirer", "Nattes, perles et petits motifs"], "options": ["Perles et accessoires colorés", "Modèle assorti maman-enfant", "Photo souvenir face à la mer"]},
+"Coupe signature": {"points": ["Coupe aux ciseaux et à la tondeuse, finitions au cordeau", "Dégradé net, contours propres, coiffage de finition", "À Saly, à Dakar ou à domicile, sur rendez-vous"], "options": ["À domicile — hôtel ou villa", "Shampoing et soin du cuir chevelu", "Coupe pour enfant en plus"]},
+"Taille de barbe & finitions": {"points": ["Barbe sculptée à la tondeuse et au rasoir", "Serviette chaude et soin après-rasage", "Une barbe nette plusieurs jours"], "options": ["À domicile — hôtel ou villa", "Soin du visage en plus", "Formule complète coupe + barbe"]},
+"Conseil visagiste": {"points": ["Analyse de la forme du visage et de la nature du cheveu", "LA coupe qui vous va, conseillée avant de couper", "Puis réalisée par le coiffeur visagiste"], "options": ["À domicile — hôtel ou villa", "Conseil style complet (coupe + barbe)", "Suivi photo de la coupe à reproduire"]},
+"Formule complète coupe + barbe": {"points": ["Coupe signature + taille de barbe", "Serviette chaude et finitions complètes", "À Saly, à Dakar ou à domicile"], "options": ["À domicile — hôtel ou villa", "Soin du visage en plus", "Coupe pour enfant en plus"]},
+"Massage relaxant": {"points": ["Praticiens sélectionnés, huiles de qualité", "À l'hôtel, en villa, ou à la base de Saly", "Manœuvres lentes et enveloppantes, anti-stress"], "options": ["Formule longue, 90 minutes", "Massage en duo", "Hammam et gommage"]},
+"Massage tonique & récupérateur": {"points": ["Plus appuyé : dos, épaules et jambes dénoués", "L'allié des voyageurs et des sportifs", "Idéal après une excursion ou une session de jet-ski"], "options": ["Formule longue, 90 minutes", "Massage en duo", "Rituel après-plage en plus"]},
+"Massage en duo": {"points": ["Deux tables, deux praticiens, un moment à deux", "En couple ou entre amies", "À l'hôtel, en villa ou dans un spa partenaire"], "options": ["Soin du visage pour deux", "Formule longue, 90 minutes", "Cadre décoré pour une occasion spéciale"]},
+"Rituel après-plage": {"points": ["Hydratation et soin apaisant pour la peau après le soleil", "Massage doux, pour clôturer la journée en beauté", "À l'hôtel, en villa, ou à la base de Saly"], "options": ["Massage relaxant en plus", "Soin du visage apaisant", "En duo"]},
+"Manucure prestige": {"points": ["Prothésistes ongulaires sélectionnées, hygiène irréprochable", "Limage, cuticules, hydratation et massage des mains", "Vernis classique dans la teinte de votre choix"], "options": ["À l'hôtel ou en villa", "Pédicure spa en plus", "Pose semi-permanent au lieu du classique"]},
+"Pose de vernis semi-permanent": {"points": ["La couleur qui tient tout le séjour — et bien après", "Préparation douce, base, deux couches, top coat brillant, séchage LED", "Aucun éclat à la plage, au jet-ski ni en soirée"], "options": ["À l'hôtel ou en villa", "French manucure", "Dépose d'une ancienne pose"]},
+"Pédicure spa": {"points": ["Bain apaisant, gommage, soin des ongles et des cuticules", "Massage hydratant et pose de vernis", "Des pieds de vacances, prêts pour les sandales"], "options": ["À l'hôtel ou en villa", "Manucure prestige en plus", "Pose semi-permanent aux pieds"]},
+"Nail art & pose complète": {"points": ["Création sur mesure, dessinée avec vous avant de commencer", "French revisitée, détails dorés, motifs au pinceau fin ou extensions", "Pour une soirée, un mariage — ou juste pour le plaisir"], "options": ["À l'hôtel ou en villa", "Pose complète d'extensions", "Assorti mains et pieds"]},
+"Petit-déjeuner livré": {"points": ["Les meilleures boulangeries artisanales de Dakar et de Saly", "Viennoiseries encore tièdes, livrées à l'heure choisie", "Commande la veille via le devis"], "options": ["Livraison tous les matins du séjour", "Jus de fruits frais locaux (bissap, gingembre, bouye)", "Corbeille pour un groupe ou une villa entière"]},
+"Corbeille de pains & viennoiseries": {"points": ["Viennoiseries pur beurre et pains au levain artisanaux", "Assortiment généreux pour la table du matin ou le goûter", "Commande la veille via le devis"], "options": ["Livraison tous les matins du séjour", "Confitures et miel locaux en plus", "Format groupe — villa ou événement"]},
+"Pâtisseries fines": {"points": ["Pâtissiers sélectionnés de Dakar et de Saly", "Éclairs, tartelettes, millefeuilles, entremets et créations de saison", "Assortiment composé selon vos goûts"], "options": ["Boîte à offrir avec mot personnalisé", "Assortiment sans sucre ou adapté", "Livraison à l'heure du dessert"]},
+"Brunch prestige": {"points": ["Le brunch complet dressé chez vous", "Viennoiseries, œufs, fromages, fruits frais, jus pressés, café et thé", "Pour les dimanches en villa et les matins qui comptent"], "options": ["Table dressée par nos soins", "Service à table pendant le brunch", "Champagne ou jus de bissap pétillant"]},
+"Gâteau sur commande": {"points": ["Créé sur commande par un pâtissier sélectionné", "Parfum, taille, décor et inscription composés avec vous", "Livraison à l'heure de la fête"], "options": ["Photo ou thème personnalisé imprimé", "Grande taille — événement ou mariage", "Bougies et présentation festive"]},
+"Jet-ski encadré": {"points": ["Base Nautique La Teranga, Plage du Safari à Saly", "Encadré par un moniteur, gilets fournis", "Créneau confirmé selon la météo et l'état de la mer"], "options": ["Session longue — 1 heure", "Jet-ski pour deux, en tandem", "Reportage photo de la session"]},
+"Sortie en mer en bateau": {"points": ["Bateau avec skipper depuis la base de Saly", "Baignade au large, balade sur la Petite Côte ou coucher de soleil", "Gilets fournis, équipage de la base"], "options": ["Sortie au coucher de soleil", "Déjeuner de poissons grillés à bord", "Groupe — bateau supplémentaire"]},
+"Pêche en mer depuis Saly": {"points": ["Équipage de la base et matériel fourni", "Du débutant au pêcheur confirmé", "Vos prises peuvent être grillées au retour"], "options": ["Sortie journée complète", "Prises grillées au retour au port", "Débutant accompagné pas à pas"]},
+"Journée plage à la base": {"points": ["Base Nautique La Teranga, Plage du Safari à Saly", "La plage, la baignade et les activités nautiques au même endroit", "La journée Saly complète, sans bouger"], "options": ["Déjeuner à la base", "Jet-ski encadré en plus", "Tresses by La Teranga sur place"]}
+});
 var EXC_OPTIONS = ["Déjeuner premium — poissons & fruits de mer grillés","Prise en charge depuis Saly / la Petite Côte","Reportage photo de votre journée","Prolongation jusqu'au coucher de soleil"];
 var PACK_OPTIONS = [
   ["Accueil VIP à l'aéroport — fast-track & salon","Transfert retour vers l'aéroport en fin de séjour","Panier d'accueil sénégalais à l'arrivée","Chauffeur privé pour la première journée"],
@@ -1467,6 +1674,23 @@ function stepsHTML(){
     '<li>Devis gratuit sous 30 minutes, 7j/7 de 7 h à minuit (heure de Dakar)</li>' +
     '<li>Vous confirmez : votre concierge orchestre tout, vous n\'avez plus qu\'à profiter</li></ul></div>';
 }
+function openPalace(p){
+  currentItem = { kind:"palace", data:p, cat:"hotels" };
+  window.__tpActiveCat = "hotels";
+  var html = "";
+  html += '<div class="sheet-hero"><img src="' + p.img + '" alt="' + esc(p.alt) + '" /><span class="price-badge">Sur devis</span></div>';
+  html += '<div class="sheet-body">';
+  html += '<div class="cat-tag">Hôtels & Résidences · ' + esc(p.quartier) + '</div>';
+  html += '<h3 id="sheet-title">' + esc(p.name) + '</h3>';
+  html += '<p class="desc">' + esc(p.desc) + '</p>';
+  html += pointsHTML(["Adresse visitée et sélectionnée par notre équipe", "Avantages négociés : petit-déjeuner, surclassement, départ tardif", "Un seul interlocuteur pour tout le séjour", "Le tarif annoncé est le tarif payé, sans frais cachés"]);
+  html += stepsHTML();
+  html += '</div>';
+  document.getElementById("sheet-scroll").innerHTML = html;
+  document.getElementById("sheet-scroll").scrollTop = 0;
+  renderSheetActions();
+  openSheet("sheet");
+}
 function openService(svc){
   currentItem = { kind:"svc", data:svc, cat:svc.cat };
   window.__tpActiveCat = svc.cat;
@@ -1492,8 +1716,8 @@ function openService(svc){
   openSheet("sheet");
 }
 function openExcursion(exc){
-  currentItem = { kind:"exc", data:exc, cat:"mer" };
-  window.__tpActiveCat = "mer";
+  currentItem = { kind:"exc", data:exc, cat:"excursions" };
+  window.__tpActiveCat = "excursions";
   var html = "";
   html += '<div class="sheet-hero"><img src="' + exc.img + '" alt="' + esc(exc.name) + '" /><span class="price-badge">' + esc(exc.price) + '</span></div>';
   html += '<div class="sheet-body">';
@@ -1507,7 +1731,7 @@ function openExcursion(exc){
   document.getElementById("sheet-scroll").innerHTML = html;
   document.getElementById("sheet-scroll").scrollTop = 0;
   renderSheetActions();
-  wireSupplements("exc", exc.name, "mer");
+  wireSupplements("exc", exc.name, "excursions");
   openSheet("sheet");
 }
 function openFormule(f){
@@ -1634,20 +1858,27 @@ function wireExcursions(){
 /* ================= Demande de devis ================= */
 function quoteGroupsHTML(lockCat){
   var html = "";
-  var order = ["aeroport","sejour","mer","bienetre","evenements","diaspora"];
+  var order = ["aeroport","excursions","hotels","restos","guides","diaspora","mer","nautique","bienetre","tresses","barbershop","massage","ongles","boulangerie","evenements"];
   if (lockCat === "formules") order = [];
   else if (lockCat) order = [lockCat];
   order.forEach(function(cid){
     html += '<div class="q-group"><h4>' + esc(catName(cid)) + '</h4><div class="opt-list">';
-    SERVICES.filter(function(s){ return s.cat === cid; }).forEach(function(s){
-      html += '<label class="opt-item"><input type="checkbox" data-q="svc" value="' + esc(s.name) + '" data-cat="' + cid + '"' + (selHas("svc", s.name) ? ' checked' : '') + ' />' +
-        '<span class="t"><b>' + esc(s.name) + '</b>' + suppLinesHTML(s.name) + '</span><span class="pr">' + esc(s.price) + '</span></label>';
-    });
-    if (cid === "mer"){
+    if (cid === "excursions"){
       EXCURSIONS.forEach(function(x){
-        html += '<label class="opt-item"><input type="checkbox" data-q="exc" value="' + esc(x.name) + '" data-cat="mer"' + (selHas("exc", x.name) ? ' checked' : '') + ' />' +
-          '<span class="t"><b>Excursion — ' + esc(x.name) + '</b>' + suppLinesHTML(x.name) + '</span><span class="pr">' + esc(x.price) + '</span></label>';
+        html += '<label class="opt-item"><input type="checkbox" data-q="exc" value="' + esc(x.name) + '" data-cat="excursions"' + (selHas("exc", x.name) ? ' checked' : '') + ' />' +
+          '<span class="t"><b>' + esc(x.name) + '</b>' + suppLinesHTML(x.name) + '</span><span class="pr">' + esc(x.price) + '</span></label>';
       });
+    } else {
+      SERVICES.filter(function(s){ return s.cat === cid; }).forEach(function(s){
+        html += '<label class="opt-item"><input type="checkbox" data-q="svc" value="' + esc(s.name) + '" data-cat="' + cid + '"' + (selHas("svc", s.name) ? ' checked' : '') + ' />' +
+          '<span class="t"><b>' + esc(s.name) + '</b>' + suppLinesHTML(s.name) + '</span><span class="pr">' + esc(s.price) + '</span></label>';
+      });
+      if (cid === "hotels"){
+        PALACES.forEach(function(p){
+          html += '<label class="opt-item"><input type="checkbox" data-q="palace" value="' + esc(p.name) + '" data-cat="hotels"' + (selHas("palace", p.name) ? ' checked' : '') + ' />' +
+            '<span class="t"><b>' + esc(p.name) + ' — palace</b>' + suppLinesHTML(p.name) + '</span><span class="pr">Sur devis</span></label>';
+        });
+      }
     }
     html += '</div></div>';
   });
@@ -1693,15 +1924,13 @@ function openQuote(catId){
     '<div class="field full"><label for="q-msg">Vos envies, en quelques mots</label><textarea id="q-msg" rows="3" placeholder="Vol, hôtel, envies particulières…"></textarea></div>' +
     '</div>';
   html += '<div class="err" id="q-err"></div>';
-  html += '<p class="clause">Votre demande part complète — prestations, suppléments et coordonnées — par e-mail ou par WhatsApp : dans les deux cas, c\'est votre concierge qui la reçoit et qui vous répond.</p>';
+  html += '<p class="clause">Votre demande part complète — prestations, suppléments et coordonnées — sur WhatsApp : c\'est votre concierge qui la reçoit et qui vous répond.</p>';
   html += '<p class="clause">Teranga Prestige agit comme intermédiaire de mise en relation entre ses clients et des partenaires locaux sélectionnés au Sénégal ; les prestations sont réalisées par ces partenaires. Devis gratuit et sans engagement.</p>';
   html += '</div>';
   document.getElementById("quote-scroll").innerHTML = html;
   document.getElementById("quote-scroll").scrollTop = 0;
   var acts = document.getElementById("quote-actions");
-  acts.innerHTML = '<button type="button" class="btn btn-gold" id="q-send" style="flex:1">Envoyer ma demande</button>' +
-    '<button type="button" class="btn btn-ghost" id="q-wa">Par WhatsApp</button>';
-  document.getElementById("q-send").addEventListener("click", sendQuote);
+  acts.innerHTML = '<button type="button" class="btn btn-gold" id="q-wa" style="flex:1">Envoyer</button>';
   document.getElementById("q-wa").addEventListener("click", sendQuoteWhatsApp);
   openSheet("quote-sheet");
 }
@@ -1764,10 +1993,10 @@ function buildQuoteMessage(picked, f){
   if (f.msg){ lines.push(""); lines.push("Message : " + f.msg); }
   return lines.join("\n");
 }
-/* Lecture + validation du formulaire de devis, partagée par les deux
-   envois (e-mail et WhatsApp) : mêmes contrôles, même message composé,
-   même sélection synchronisée. Renvoie {f, body} ou null après avoir
-   affiché — et fait défiler jusqu'à — le message d'erreur. */
+/* Lecture + validation du formulaire de devis, avant l'envoi
+   WhatsApp : contrôles, message composé, sélection synchronisée.
+   Renvoie {f, body} ou null après avoir affiché — et fait défiler
+   jusqu'à — le message d'erreur. */
 function readQuoteForm(){
   var picked = quoteSelectionFromForm();
   var f = {
@@ -1801,45 +2030,17 @@ function showQuoteSent(f, viaWhatsApp){
   document.getElementById("quote-actions").innerHTML = '<button type="button" class="btn btn-gold" style="flex:1" id="q-back">Retourner à la boutique</button>';
   document.getElementById("q-back").addEventListener("click", function(){ closeTopSheet(false); });
 }
-/* Envoi par WhatsApp : la demande complète, composée exactement comme
-   l'e-mail, s'ouvre dans le WhatsApp du visiteur, adressée à la
-   conciergerie 24/7 de la Maison — le canal qui aboutit à coup sûr,
-   sans dépendre d'aucun service tiers d'e-mail. */
+/* Envoi du devis — WhatsApp uniquement : la demande complète,
+   prestations, suppléments et coordonnées, s'ouvre dans le WhatsApp
+   du visiteur, déjà écrite et adressée à la conciergerie 24/7 de la
+   Maison. Aucun autre canal, aucun service tiers : l'envoi aboutit
+   à coup sûr dès que le visiteur touche « Envoyer » dans WhatsApp. */
 function sendQuoteWhatsApp(){
   var d = readQuoteForm();
   if (!d) return;
   var base = (typeof WHATSAPP_BOB !== "undefined" && WHATSAPP_BOB) ? WHATSAPP_BOB : "https://wa.me/33612159571";
   window.open(base + "?text=" + encodeURIComponent(d.body), "_blank");
   showQuoteSent(d.f, true);
-}
-function sendQuote(){
-  var d = readQuoteForm();
-  if (!d) return;
-  var f = d.f, body = d.body;
-  var err = document.getElementById("q-err");
-  var btn = document.getElementById("q-send");
-  btn.disabled = true; btn.textContent = "Envoi en cours…";
-  var done = function(ok){
-    if (ok){
-      showQuoteSent(f, false);
-    } else {
-      btn.disabled = false; btn.textContent = "Envoyer ma demande";
-      err.innerHTML = 'L\'envoi direct par e-mail n\'a pas abouti. Votre demande est prête et complète : envoyez-la par <b>WhatsApp</b> (le bouton ci-dessous, devenu doré) ou <a href="mailto:' + QUOTE_EMAIL + '?subject=' + encodeURIComponent("Demande de devis — Teranga Prestige") + '&body=' + encodeURIComponent(body) + '" style="color:var(--gold2);font-weight:800">via votre messagerie</a>.';
-      err.classList.add("on");
-      if (err.scrollIntoView) err.scrollIntoView({ block:"center" });
-      var wa = document.getElementById("q-wa");
-      if (wa){ wa.classList.remove("btn-ghost"); wa.classList.add("btn-gold"); }
-    }
-  };
-  var payload = { _subject:"Demande de devis — Boutique Virtuelle Teranga Prestige", _template:"table", message: body, name:f.name, phone:f.phone };
-  if (window.fetch){
-    fetch("https://formsubmit.co/ajax/" + QUOTE_EMAIL, {
-      method:"POST", headers:{ "Content-Type":"application/json", "Accept":"application/json" },
-      body: JSON.stringify(payload)
-    }).then(function(r){ return r.json().catch(function(){ return {}; }); })
-      .then(function(j){ done(j && (j.success === true || j.success === "true")); })
-      .catch(function(){ done(false); });
-  } else { done(false); }
 }
 document.getElementById("btn-demande").addEventListener("click", function(){ openQuote(); });
 
@@ -1850,12 +2051,18 @@ document.getElementById("btn-demande").addEventListener("click", function(){ ope
 var WHATSAPP_BOB = "https://wa.me/33612159571";
 var GUIDE_NEEDS = [
   { label:"Arrivée à l'aéroport & chauffeur", sub:"Accueil VIP AIBD, transfert, chauffeur privé, voiture de luxe", salon:1 },
-  { label:"Hôtel, villa & bonnes tables", sub:"Palaces de Dakar, villa avec personnel, chef privé, restaurants", salon:2 },
-  { label:"Excursions, mer & nature", sub:"Gorée, Lac Rose, Bandia, yacht, pêche, golf…", salon:3 },
-  { label:"Bien-être, beauté & famille", sub:"Spa à domicile, coiffeur, baby-sitting, sécurité rapprochée", salon:4 },
-  { label:"Un événement à fêter", sub:"Anniversaire, mariage, demande en mariage, soirée privée", salon:5 },
-  { label:"Retour au pays & démarches", sub:"Préparation du retour, biens à distance, interprète, guide privé", salon:6 },
-  { label:"Une formule tout compris", sub:"Arrivée Sérénité, Dakar Découverte, Grand Tour — un seul interlocuteur", salon:7 }
+  { label:"Excursions privées", sub:"Gorée, Lac Rose, Bandia, Saint-Louis, Sine Saloum, Lompoul…", salon:2 },
+  { label:"Hôtels, palaces & villas", sub:"Les grandes adresses de Dakar, villa privée avec personnel", salon:3 },
+  { label:"Restaurants, chef privé & traiteur", sub:"Tables d'exception, dîners privés, méchoui en villa", salon:4 },
+  { label:"Guides privés & interprète", sub:"City tour de Dakar, accompagnement français, anglais, wolof", salon:5 },
+  { label:"Retour au pays & démarches", sub:"Préparation du retour, biens à distance, formalités sur place", salon:6 },
+  { label:"Mer, yacht & golf", sub:"Sorties en mer privées, pêche sportive, parcours de golf", salon:7 },
+  { label:"Base Nautique Saly", sub:"Jet-ski encadré, bateau, pêche et journée plage, Plage du Safari", salon:8 },
+  { label:"Bien-être & famille", sub:"Spa à domicile, baby-sitting, sécurité rapprochée, shopping", salon:9 },
+  { label:"Beauté — tresses, barber, ongles, massage", sub:"Tresses by La Teranga à Saly, barbershop, manucure, massages", salon:10 },
+  { label:"Boulangerie & petit-déjeuner", sub:"Viennoiseries livrées, brunch prestige, gâteaux sur commande", salon:14 },
+  { label:"Un événement à fêter", sub:"Anniversaire, mariage, demande en mariage, soirée privée", salon:15 },
+  { label:"Une formule tout compris", sub:"Arrivée Sérénité, Dakar Découverte, Grand Tour — un seul interlocuteur", salon:16 }
 ];
 /* Projection d'un univers, sans aucun défilement : le voile doré
    traverse l'écran, puis la catégorie choisie se projette en
@@ -1913,12 +2120,21 @@ function dlgGo(idx, msg){
    principal : les sept univers, ni plus ni moins. Son choix de catégorie
    devient le contexte verrouillé de tout le parcours, jusqu'au devis. */
 var DLG_REACTIONS = {
-  aeroport:"Parfait — aéroport, transferts et chauffeurs, c'est mon terrain. Suivez-moi, je vous emmène au comptoir Aéroport & Transports Premium.",
-  sejour:"Avec plaisir — les palaces, les villas et les bonnes tables de Dakar. Suivez-moi au comptoir Séjour, Tables & Saveurs.",
-  mer:"Excellent choix — Gorée, le Lac Rose, les yachts… Suivez-moi, le comptoir Mer, Nature & Loisirs vous attend.",
+  aeroport:"Parfait — aéroport, transferts et chauffeurs, c'est mon terrain. Suivez-moi, je vous emmène au comptoir Transferts & Chauffeur Privé.",
+  excursions:"Excellent choix — Gorée, le Lac Rose, Bandia, Lompoul… Suivez-moi, le comptoir Excursions Privées vous attend.",
+  hotels:"Avec plaisir — les palaces de Dakar et les villas avec personnel. Suivez-moi au comptoir Hôtels & Résidences.",
+  restos:"Les bonnes tables, les chefs privés, les traiteurs d'exception : suivez-moi au comptoir Restaurants d'Exception.",
+  guides:"Dakar comme un Dakarois, ou un interprète pour vos rendez-vous : suivez-moi au comptoir Guides Privés & Sur-Mesure.",
+  diaspora:"Bienvenue à la maison. Retour au pays, biens à distance, démarches : suivez-moi au comptoir Diaspora & Retours au Pays.",
+  mer:"Excellent choix — yachts, pêche, golf… Suivez-moi, le comptoir Mer, Nature & Loisirs vous attend.",
+  nautique:"Direction Saly — jet-ski, bateau, pêche et plage à la Base Nautique, Plage du Safari. Suivez-moi.",
   bienetre:"Je m'en occupe — spa, beauté et famille, en toute discrétion. Suivez-moi au comptoir Bien-être, Beauté & Famille.",
+  tresses:"Les tresseuses de La Teranga, face à la mer à Saly, sans rendez-vous de 9 h à 20 h. Suivez-moi au comptoir Tresses.",
+  barbershop:"Coupe, barbe et conseil visagiste, en version prestige. Suivez-moi au comptoir Barbershop.",
+  massage:"Un massage à l'hôtel, en villa ou après la plage à Saly : suivez-moi au comptoir Massage & Bien-être.",
+  ongles:"Manucure, semi-permanent, nail art : suivez-moi au comptoir Ongles & Beauté des Mains.",
+  boulangerie:"Des viennoiseries encore tièdes, livrées à l'heure dite : suivez-moi au comptoir Boulangerie & Petit-Déjeuner.",
   evenements:"Une fête à préparer ? C'est mon plaisir. Suivez-moi au comptoir Événements Privés, on monte ça de A à Z.",
-  diaspora:"Bienvenue à la maison. Retour au pays, biens à distance, démarches : suivez-moi au comptoir Diaspora, Affaires & Démarches.",
   formules:"Le choix des gens pressés — une formule tout compris, un seul interlocuteur. Suivez-moi au comptoir Formules Signature."
 };
 function conciergeSay(text){
@@ -1949,6 +2165,15 @@ function buildDlgChoices(){
     b.addEventListener("click", function(){ dlgChoose(i + 1); });
     box.appendChild(b);
   });
+  var vipC = document.createElement("button");
+  vipC.type = "button"; vipC.className = "dlg-choice";
+  vipC.innerHTML = '★ Conciergerie VIP<span class="cnt">Tous nos services</span>';
+  vipC.addEventListener("click", function(){
+    closeDialogue();
+    var bc = document.getElementById("btn-catalogue");
+    if (bc && !catalogueEl.classList.contains("on")) bc.click();
+  });
+  box.appendChild(vipC);
   var g = document.createElement("button");
   g.type = "button"; g.className = "dlg-choice";
   g.textContent = "Je ne sais pas — guidez-moi";
@@ -2078,6 +2303,17 @@ function buildSalonsMenu(){
   });
   salonsGrid.appendChild(b);
   });
+  var vipItem = document.createElement("button");
+  vipItem.type = "button"; vipItem.className = "menu-item vip";
+  vipItem.innerHTML = "<b>★ Conciergerie VIP</b><span>Tous nos services — le catalogue complet</span>";
+  vipItem.addEventListener("click", function(){
+    closeSheet("salons-sheet");
+    setTimeout(function(){
+      var bc = document.getElementById("btn-catalogue");
+      if (bc && !catalogueEl.classList.contains("on")) bc.click();
+    }, 300);
+  });
+  salonsGrid.appendChild(vipItem);
 }
 buildSalonsMenu();
 document.getElementById("btn-salons").addEventListener("click", function(){
@@ -2123,20 +2359,18 @@ function buildCatalogue(){
     '</div></div></div>';
   html += '<div class="search-row"><input type="search" id="cat-search" placeholder="Rechercher une prestation… (chauffeur, yacht, Gorée, spa…)" aria-label="Rechercher une prestation" /></div>' +
     '<p class="no-result" id="cat-noresult">Aucune prestation ne correspond à cette recherche — essayez « transfert », « excursion » ou composez votre demande libre dans le devis.</p>';
-  ["aeroport","sejour","mer","bienetre","evenements","diaspora"].forEach(function(cid){
+  ["aeroport","excursions","hotels","restos","guides","diaspora","mer","nautique","bienetre","tresses","barbershop","massage","ongles","boulangerie","evenements"].forEach(function(cid){
     html += '<section class="cat-group"><h2>' + esc(catName(cid)) + '</h2><div class="cat-sub">Salon de la boutique virtuelle</div><div class="cards">';
-    SERVICES.filter(function(s){ return s.cat === cid; }).forEach(function(s){
-      html += '<button type="button" class="card" data-svc="' + esc(s.name) + '"><img src="' + s.img + '" alt="' + esc(s.alt) + '" loading="lazy" /><span class="cb"><b>' + esc(s.name) + '</b><span class="pr">' + esc(s.price) + '</span></span></button>';
-    });
-    html += '</div>';
-    if (cid === "mer"){
-      html += '<h2>Les excursions</h2><div class="cat-sub">Privées · départ Dakar ou votre hôtel</div><div class="cards">';
+    if (cid === "excursions"){
       EXCURSIONS.forEach(function(x){
         html += '<button type="button" class="card" data-exc-card="' + esc(x.name) + '"><img src="' + x.img + '" alt="' + esc(x.name) + '" loading="lazy" /><span class="cb"><b>' + esc(x.name) + '</b><span class="pr">' + esc(x.dur) + ' · ' + esc(x.price) + '</span></span></button>';
       });
-      html += '</div>';
+    } else {
+      SERVICES.filter(function(s){ return s.cat === cid; }).forEach(function(s){
+        html += '<button type="button" class="card" data-svc="' + esc(s.name) + '"><img src="' + s.img + '" alt="' + esc(s.alt) + '" loading="lazy" /><span class="cb"><b>' + esc(s.name) + '</b><span class="pr">' + esc(s.price) + '</span></span></button>';
+      });
     }
-    html += '</section>';
+    html += '</div></section>';
   });
   html += '<section class="cat-group"><h2>Formules Signature</h2><div class="cat-sub">Tout compris, un seul interlocuteur</div><div class="cards">';
   FORMULES.forEach(function(f){
@@ -2172,7 +2406,6 @@ function buildCatalogue(){
     '<div class="contact-actions">' +
     '<a class="btn btn-gold" href="https://wa.me/33612159571" target="_blank" rel="noopener">Écrire à la conciergerie</a>' +
     '<button type="button" class="btn btn-ghost" id="contact-quote">Composer ma demande de devis</button>' +
-    '<a class="btn btn-ghost" href="mailto:' + QUOTE_EMAIL + '">Nous écrire par e-mail</a>' +
     '</div></div>';
   /* ---- Pied de page ---- */
   html += '<footer class="site-foot"><div class="socials">' +
@@ -2234,6 +2467,7 @@ buildCatalogue();
 
 function openItem(item){
   if (item.kind === "form") openFormule(item.ref);
+  else if (item.kind === "palace") openPalace(item.ref);
   else openService(item.ref);
 }
 
@@ -2244,19 +2478,29 @@ function openItem(item){
    Toucher une carte ouvre sa fiche complète, par-dessus l'univers. */
 var WORLD_INTROS = {
   aeroport:"Accueil VIP dès la sortie de l'avion, transferts premium, chauffeur privé, voitures de luxe, hélicoptère et bateau : tout ce qui roule, vole et navigue pour vous, orchestré par votre concierge.",
-  sejour:"Les palaces de Dakar, les villas avec personnel, les chefs privés et les tables que tout le monde s'arrache : votre séjour, réservé et coordonné de bout en bout.",
-  mer:"Gorée, le Lac Rose, Bandia, les yachts et la pêche au large : le Sénégal côté océan et nature, en privé, à votre rythme, avec votre guide.",
+  excursions:"Gorée, le Lac Rose, Bandia, Saint-Louis, le Sine Saloum et la nuit à Lompoul : des excursions privées avec votre véhicule, votre guide et votre rythme — départ de Dakar ou de votre hôtel, prix affichés dès le départ.",
+  hotels:"Les grandes adresses palace de Dakar — Terrou-Bi, King Fahd Palace, Radisson Blu, Pullman Teranga — et les villas privées avec personnel, avec les avantages que les plateformes n'affichent pas.",
+  restos:"Chefs privés, tables difficiles et traiteurs d'exception : la table complète du vendredi soir, le dîner dressé en villa, le méchoui privé — votre concierge réserve et coordonne tout.",
+  guides:"Dakar comme un Dakarois, avec un guide privé certifié, et un accompagnant-interprète pour vos rendez-vous professionnels ou administratifs : français, anglais, wolof — la ville et ses codes, sans barrière.",
+  diaspora:"Retour au pays préparé avant votre départ d'Europe, biens gérés à distance et démarches avancées sur place par quelqu'un de confiance : le pays, sans la distance.",
+  mer:"Les yachts, la pêche au large, le golf et les plus belles soirées de Dakar : le Sénégal côté océan, en privé, orchestré par votre concierge.",
+  nautique:"La Base Nautique La Teranga, Plage du Safari à Saly : jet-ski encadré, sorties en mer, pêche et journée plage, tout au même endroit — activités encadrées par des moniteurs, gilets fournis, créneaux confirmés selon la mer du jour.",
   bienetre:"Spa et beauté à domicile, baby-sitting de confiance, sécurité rapprochée et personal shopper : on prend soin de vous et des vôtres, où que vous soyez.",
+  tresses:"L'art de la tresse par des tresseuses sénégalaises professionnelles, à la Base Nautique La Teranga, Plage du Safari à Saly. Sans rendez-vous, ouvert tous les jours de 9 h à 20 h — femmes, ados et enfants : repartez de vacances avec une coiffure unique, et un vrai souvenir du Sénégal.",
+  barbershop:"Le barbershop en version prestige : le coiffeur et le barbier prennent le temps — coupe, barbe, finitions et conseil visagiste avant de couper. À Saly, à Dakar ou à domicile, sur rendez-vous.",
+  massage:"Le massage comme il doit être : des praticiens sélectionnés, des huiles de qualité, et le cadre que vous choisissez — à l'hôtel, en villa, ou à la base de Saly après la plage.",
+  ongles:"La beauté des ongles au niveau du reste de la maison : manucure, pédicure, vernis semi-permanent et nail art, par des prothésistes ongulaires sélectionnées — à Saly, à Dakar, à l'hôtel ou en villa.",
+  boulangerie:"Le matin, comme dans un palace : les meilleures boulangeries artisanales de Dakar et de Saly, livrées à votre porte à l'heure dite — viennoiseries encore tièdes, brunch dressé chez vous et gâteaux sur commande.",
   evenements:"Anniversaires, mariages, demandes en mariage et soirées privées : des lieux, des prestataires et une coordination qui transforment votre date en souvenir.",
-  diaspora:"Retour au pays préparé avant le départ, biens gérés à distance, démarches avancées sur place et Dakar raconté par un guide privé : le pays, sans la distance.",
   formules:"Trois formules tout compris, un seul interlocuteur : l'arrivée, la découverte ou le grand tour. Vous choisissez le cadre, la Maison orchestre le reste."
 };
 function worldItems(salonIdx){
   var cat = CATS[salonIdx];
   if (!cat || salonIdx === 0) return [];
   if (cat.id === "formules") return FORMULES.map(function(f){ return { kind:"form", ref:f }; });
+  if (cat.id === "excursions") return EXCURSIONS.map(function(x){ return { kind:"exc", ref:x }; });
   var list = SERVICES.filter(function(s){ return s.cat === cat.id; }).map(function(s){ return { kind:"svc", ref:s }; });
-  if (cat.id === "mer") EXCURSIONS.forEach(function(x){ list.push({ kind:"exc", ref:x }); });
+  if (cat.id === "hotels") PALACES.forEach(function(p){ list.push({ kind:"palace", ref:p }); });
   return list;
 }
 function openWorld(salonIdx){
@@ -2268,7 +2512,7 @@ function openWorld(salonIdx){
   if (!cat || salonIdx === 0){
     html += '<div class="world-hero"><img src="f-4dfef172f1cb.jpg" alt="Le hall d\'un palace de Dakar" /><span class="w-badge">Le Grand Hall</span></div>';
     html += '<div class="world-body"><div class="cat-tag">Boutique virtuelle — tous les univers</div>' +
-      '<h3>Sept univers à découvrir</h3>' +
+      '<h3>Seize univers à découvrir</h3>' +
       '<p class="desc">Chaque univers s\u2019ouvre comme une page du site : sa présentation, ses prestations en photos avec leurs descriptions et leurs prix. Touchez un univers pour entrer, puis une prestation pour sa fiche complète — options, suppléments et devis, comme sur le site Teranga Prestige.</p>' +
       '<div class="world-trust"><span>Devis gratuit</span><span>Réponse sous 30 min</span><span>Concierge 7j/7</span></div><div class="world-grid">';
     CATS.slice(1).forEach(function(c, i){
@@ -2289,8 +2533,8 @@ function openWorld(salonIdx){
       '<div class="world-trust"><span>Devis gratuit</span><span>Réponse sous 30 min</span><span>Concierge 7j/7</span></div><div class="world-grid">';
     items.forEach(function(it, i){
       var r = it.ref;
-      var sub = it.kind === "exc" ? (r.dur + " · " + r.price) : (it.kind === "form" ? (r.price + " · " + r.per) : r.price);
-      var wd = it.kind === "exc" ? r.desc : (it.kind === "form" ? (r.per + " — " + r.includes.join(" · ")) : r.desc);
+      var sub = it.kind === "exc" ? (r.dur + " · " + r.price) : (it.kind === "form" ? (r.price + " · " + r.per) : (it.kind === "palace" ? (r.quartier + " · Sur devis") : r.price));
+      var wd = it.kind === "form" ? (r.per + " — " + r.includes.join(" · ")) : r.desc;
       html += '<button type="button" class="world-card" data-witem="' + i + '"><img src="' + r.img + '" alt="' + esc(r.alt || r.name) + '" loading="lazy" /><span class="cb"><b>' + esc(r.name) + '</b><span class="wd">' + esc(wd) + '</span><span class="pr">' + esc(sub) + '</span><span class="wgo">Voir la fiche complète →</span></span></button>';
     });
     html += '</div>' +
@@ -2311,6 +2555,7 @@ function openWorld(salonIdx){
       var it = worldItems(salonIdx)[+b.getAttribute("data-witem")];
       if (!it) return;
       if (it.kind === "exc") openExcursion(it.ref);
+      else if (it.kind === "palace") openPalace(it.ref);
       else openItem(it);
     });
   });
@@ -2433,32 +2678,53 @@ document.getElementById("brand").addEventListener("click", function(){
 var currentSalon = 0;
 var tourEl = document.getElementById("tour");
 var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-var NAV_NAMES = ["Le Grand Hall", "Aéroport & Transports", "Séjour & Tables", "Mer & Loisirs", "Bien-être & Famille", "Événements Privés", "Diaspora & Affaires", "Formules Signature"];
+var NAV_NAMES = ["Le Grand Hall", "Transferts & Chauffeur", "Excursions Privées", "Hôtels & Résidences", "Restaurants d'Exception", "Guides & Sur-Mesure", "Diaspora & Retours", "Mer & Loisirs", "Base Nautique Saly", "Bien-être & Famille", "Tresses by La Teranga", "Barbershop & Visagiste", "Massage & Bien-être", "Ongles & Beauté", "Boulangerie & Petit-Déj.", "Événements Privés", "Formules Signature"];
 var ROOM_BG = [
   "f-4dfef172f1cb.jpg",          /* Le Grand Hall */
-  "f-4c5e821c4edc.jpg",       /* Aéroport & Transports Premium */
-  "f-1037862cfa59.jpg",          /* Séjour, Tables & Saveurs */
+  "f-4c5e821c4edc.jpg",       /* Transferts & Chauffeur Privé */
+  "f-994ac26c384e.jpg",          /* Excursions Privées */
+  "f-1037862cfa59.jpg",          /* Hôtels & Résidences */
+  "f-d931c6abced4.jpg",          /* Restaurants d'Exception */
+  "f-d847f5b989be.jpg",       /* Guides Privés & Sur-Mesure */
+  "f-248643b93997.webp",          /* Diaspora & Retours au Pays */
   "f-c5db54fd5951.jpg",      /* Mer, Nature & Loisirs */
+  "f-59a76b08ab9d.jpg",           /* Base Nautique Saly */
   "f-c99da01e342d.jpg",        /* Bien-être, Beauté & Famille */
+  "f-30d33a0c7d12.jpg",   /* Tresses by La Teranga */
+  "f-30a035d573a4.jpg",   /* Barbershop & Visagiste */
+  "f-84f5776cf7cf.jpg", /* Massage & Bien-être */
+  "f-484f4b6b1d38.jpg",    /* Ongles & Beauté des Mains */
+  "f-c8058febb333.jpg", /* Boulangerie & Petit-Déjeuner */
   "f-3d9ae738d212.jpg",      /* Événements Privés */
-  "f-248643b93997.webp",          /* Diaspora, Affaires & Démarches */
   "f-1abee291adcd.jpg" /* Formules Signature */
 ];
 var ROOM_ALT = [
   "Le hall d'un palace, photographie réelle",
   "Aéroport international Blaise Diagne, photographie réelle",
+  "Île de Gorée, maisons colorées et mer turquoise, photographie réelle",
   "Hôtel de luxe avec piscine face à l'océan, photographie réelle",
-  "Yacht privé sur l'océan au coucher du soleil, photographie réelle",
-  "Spa apaisant aux bougies, photographie réelle",
-  "Table de dîner privé élégante aux chandelles, photographie réelle",
+  "Table dressée dans un restaurant gastronomique, photographie réelle",
+  "Monument de la Renaissance africaine à Dakar, photographie réelle",
   "La côte des Almadies à Dakar, photographie réelle",
+  "Yacht privé sur l'océan au coucher du soleil, photographie réelle",
+  "La plage de Saly, transats et palmiers face à l'océan, photographie réelle",
+  "Spa apaisant aux bougies, photographie réelle",
+  "Une tresseuse sénégalaise tressant les cheveux d'une cliente face à la plage de Saly, photographie réelle",
+  "Un barbier réalisant un dégradé précis en barbershop, photographie réelle",
+  "Massage relaxant dans un spa apaisant, photographie réelle",
+  "Mains aux ongles en amande, vernis nude impeccable, photographie réelle",
+  "Comptoir de boulangerie artisanale, croissants et pains au levain, photographie réelle",
+  "Table de dîner privé élégante aux chandelles, photographie réelle",
   "Piscine d'un palace de la Corniche face à l'océan, photographie réelle"
 ];
 function roomItems(idx){
   var cat = CATS[idx];
   if (!cat || idx === 0) return [];
   if (cat.id === "formules") return FORMULES.map(function(f){ return { kind:"form", ref:f, name:f.name, img:f.img, price:f.price }; });
-  return SERVICES.filter(function(s){ return s.cat === cat.id; }).map(function(s){ return { kind:"svc", ref:s, name:s.name, img:s.img, price:s.price }; });
+  if (cat.id === "excursions") return EXCURSIONS.map(function(x){ return { kind:"exc", ref:x, name:x.name, img:x.img, price:x.price }; });
+  var list = SERVICES.filter(function(s){ return s.cat === cat.id; }).map(function(s){ return { kind:"svc", ref:s, name:s.name, img:s.img, price:s.price }; });
+  if (cat.id === "hotels") PALACES.forEach(function(p){ list.push({ kind:"palace", ref:p, name:p.name, img:p.img, price:"Sur devis" }); });
+  return list;
 }
 
 /* ---------- Construction des salons ---------- */
@@ -2470,6 +2736,7 @@ function enterItem(item){
      sept univers de la Maison. */
   if (item && item.kind === "all"){ openDialogue(); return; }
   if (item.kind === "exc") openExcursion(item.ref);
+  else if (item.kind === "palace") openPalace(item.ref);
   else if (item.kind === "form") openFormule(item.ref);
   else openService(item.ref);
 }
@@ -2594,6 +2861,29 @@ CATS.forEach(function(cat, idx){
       });
       floor.appendChild(b);
     });
+    /* La barre dorée de la capture : « Conciergerie VIP » — elle ouvre
+       le catalogue complet de la Maison, tous les services, comme sur
+       le site de base. Même hauteur que les autres cases du Hall. */
+    var vip = document.createElement("button");
+    vip.type = "button";
+    vip.className = "comptoir vip";
+    vip.setAttribute("aria-label", "Conciergerie VIP — ouvrir le catalogue complet, tous nos services");
+    vip.innerHTML =
+      '<span class="c-name">Conciergerie VIP</span>' +
+      '<span class="c-frame"><img src="f-1abee291adcd.jpg" alt="" loading="lazy" /></span>' +
+      '<span class="c-ped"><span class="top" style="display:block"></span><span class="body"><span>★ Tous nos services</span></span></span>' +
+      '<span class="c-shadow"></span>';
+    vip.addEventListener("click", function(){
+      if (vip.classList.contains("diving")) return;
+      vip.classList.add("diving");
+      portalDive(function(){
+        vip.classList.remove("diving");
+        var bc = document.getElementById("btn-catalogue");
+        if (bc && !catalogueEl.classList.contains("on")) bc.click();
+      });
+      hideHint();
+    });
+    floor.appendChild(vip);
   } else {
     roomItems(idx).forEach(function(item){
       var b = document.createElement("button");
@@ -2627,7 +2917,7 @@ CATS.forEach(function(cat, idx){
   tourEl.querySelectorAll("[data-hall-formules]").forEach(function(b){
     b.addEventListener("click", function(){
       window.__tpActiveCat = "formules";
-      portalDive(function(){ openWorld(7); });
+      portalDive(function(){ openWorld(16); });
       hideHint();
     });
   });
@@ -2694,7 +2984,12 @@ setTimeout(fitCNames, 800);
 var dotsEl = document.getElementById("nav-dots");
 CATS.forEach(function(){ var i = document.createElement("i"); dotsEl.appendChild(i); });
 function refreshNav(){
-  document.getElementById("salon-name").textContent = NAV_NAMES[currentSalon];
+  var sn = document.getElementById("salon-name");
+  sn.textContent = NAV_NAMES[currentSalon];
+  /* Le nom du salon courant entre en douceur à chaque changement */
+  sn.classList.remove("swap"); void sn.offsetWidth; sn.classList.add("swap");
+  /* Le salon affiché reçoit la classe qui lance ses animations d'entrée */
+  roomEls.forEach(function(el, i){ el.classList.toggle("inview", i === currentSalon); });
   dotsEl.querySelectorAll("i").forEach(function(d, i){ d.classList.toggle("on", i === currentSalon); });
 }
 var hintHidden = false;
@@ -2704,12 +2999,21 @@ function hideHint(){
 setTimeout(hideHint, 14000);
 
 var SALON_LINES = {
-  aeroport:"Voici le salon Aéroport & Transports Premium — touchez un comptoir, sa fiche se projette devant vous.",
-  sejour:"Le salon Séjour, Tables & Saveurs — les palaces, les villas et les bonnes tables de Dakar, posés devant vous.",
-  mer:"Le salon Mer, Nature & Loisirs — Gorée, le Lac Rose, les yachts… touchez un comptoir, je vous y installe.",
+  aeroport:"Voici le salon Transferts & Chauffeur Privé — touchez un comptoir, sa fiche se projette devant vous.",
+  excursions:"Le salon Excursions Privées — Gorée, le Lac Rose, Bandia, Lompoul… touchez une excursion, je vous y installe.",
+  hotels:"Le salon Hôtels & Résidences — les palaces de Dakar et les villas avec personnel, posés devant vous.",
+  restos:"Le salon Restaurants d'Exception — chefs privés, tables difficiles et traiteurs, à portée de main.",
+  guides:"Le salon Guides Privés & Sur-Mesure — Dakar raconté par ceux qui y vivent, et un interprète pour vos rendez-vous.",
+  diaspora:"Le salon Diaspora & Retours au Pays — le retour, préparé avant même votre départ.",
+  mer:"Le salon Mer, Nature & Loisirs — yachts, pêche, golf et belles soirées… touchez un comptoir, je vous y installe.",
+  nautique:"Le salon Base Nautique Saly — jet-ski, bateau, pêche et plage, Plage du Safari. Touchez une activité, je vous y emmène.",
   bienetre:"Le salon Bien-être, Beauté & Famille — on prend soin de vous et des vôtres, en toute discrétion.",
+  tresses:"Le salon Tresses by La Teranga — à Saly, sans rendez-vous, tous les jours de 9 h à 20 h. Touchez un modèle pour le découvrir.",
+  barbershop:"Le salon Barbershop & Visagiste — coupe, barbe et conseil style, en version prestige.",
+  massage:"Le salon Massage & Bien-être — à l'hôtel, en villa ou à la base de Saly, après la plage.",
+  ongles:"Le salon Ongles & Beauté des Mains — manucure, semi-permanent et nail art, au niveau de la Maison.",
+  boulangerie:"Le salon Boulangerie & Petit-Déjeuner — viennoiseries encore tièdes, livrées à votre porte à l'heure dite.",
   evenements:"Le salon Événements Privés — anniversaires, mariages, demandes en mariage : on monte tout de A à Z.",
-  diaspora:"Le salon Diaspora, Affaires & Démarches — le retour au pays, préparé avant même votre départ.",
   formules:"Le salon Formules Signature — tout compris, un seul interlocuteur. Touchez une formule pour la lire en détail."
 };
 /* La proposition du concierge SUIT le défilement, salon par salon :
@@ -2977,7 +3281,16 @@ var BO_PHOTOS = [
   "f-97b0231bd49b.jpg", "f-90e4a695d08b.jpg", "f-65246cd512db.jpg",
   "f-41c102cce610.jpg", "f-b2574e77524a.jpg", "f-1934244f70fe.jpg",
   "f-0f82a9f7e312.jpg", "f-c99da01e342d.jpg", "f-7ec76d5fac4e.jpg",
-  "f-d74d7e95f37a.jpg", "f-c5db54fd5951.jpg", "f-9e684b0097c6.jpg"
+  "f-d74d7e95f37a.jpg", "f-c5db54fd5951.jpg", "f-9e684b0097c6.jpg",
+  "f-30d33a0c7d12.jpg", "f-2a6d2afed453.jpg", "f-8f944d862fd8.jpg",
+  "f-96b607e9acdc.jpg", "f-2fcf619790b5.jpg", "f-406273076472.jpg",
+  "f-68cfcd84421a.jpg", "f-7e74f5938716.jpg", "f-8ee3247747bf.jpg",
+  "f-6d37aa9825dd.jpg", "f-12f655107163.jpg",
+  "f-30a035d573a4.jpg", "f-4563454a48c8.jpg",
+  "f-84f5776cf7cf.jpg", "f-e495a432af44.jpg",
+  "f-9ba8781630ea.jpg", "f-9cbef60dc817.jpg", "f-484f4b6b1d38.jpg",
+  "f-01782ee27e85.jpg", "f-39475b7db3d7.jpg", "f-c8058febb333.jpg",
+  "f-d19da612c11b.jpg", "f-59a76b08ab9d.jpg"
 ];
 function boDeepCopy(o){ return JSON.parse(JSON.stringify(o)); }
 var BO_ORIGINAL = boDeepCopy({
