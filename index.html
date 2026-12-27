@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr" data-tp-build="2026-12-27-v29-devis-complet-selection-serree">
+<html lang="fr" data-tp-build="2026-12-27-v30-hall-univers-complets-hauteurs-egales">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -115,23 +115,23 @@
         opacity:var(--o, 1); will-change:transform;
         transition:transform .38s cubic-bezier(.22,.9,.3,1), opacity .3s ease, filter .3s ease;
       }
-      @media (max-width:640px){ .comptoir{ width:9.4rem; height:16.4rem; } .c-name{ font-size:1rem; } }
+      @media (max-width:640px){ .comptoir{ width:9.4rem; height:16.4rem; } .c-name{ font-size:1rem; height:3.9rem; min-height:3.9rem; } }
       /* Le nom, écrit en grand au-dessus du comptoir, bien lisible :
          c'est lui qu'on lit de loin, avant même d'arriver devant.
-         RÈGLE ABSOLUE : un titre n'est JAMAIS coupé. La plaque n'a
-         pas de hauteur fixe qui rogne : hauteur minimale resserrée
-         (3,6rem, de quoi loger deux lignes entières avec leurs
-         marges — la bande de sélection ne montre plus de grandes
-         plaques noires à moitié vides sous les noms courts) et
-         hauteur libre — si un nom demande plus de place, la plaque
-         grandit vers le haut au lieu de couper le texte, et aucun
-         overflow ne vient le rogner. La largeur reste strictement
-         celle de la case : le texte s'enroule à l'intérieur, jamais
-         par-dessus la voisine. Un ajustement automatique
+         RÈGLE ABSOLUE : TOUTES les plaques ont EXACTEMENT la même
+         hauteur (4,3rem, 3,9rem sur petit téléphone, 4,05rem sur
+         tablette) — dans le Grand Hall comme dans chaque salon,
+         aucune case dorée n'est plus grande qu'une autre, et les
+         comptoirs restent alignés sur la même ligne de sol. Un
+         titre n'est jamais coupé pour autant : la hauteur loge
+         deux lignes entières, et l'ajustement automatique
          (fitCNames, relancé une fois la belle typographie chargée)
-         réduit en plus les noms les plus longs pour qu'ils
-         tiennent au plus juste. Bordure dorée animée : la lumière
-         fait le tour de la plaque. */
+         réduit les noms les plus longs pour qu'ils tiennent en
+         trois lignes au plus, au plus juste, dans la hauteur
+         commune. La largeur reste strictement celle de la case :
+         le texte s'enroule à l'intérieur, jamais par-dessus la
+         voisine. Bordure dorée animée : la lumière fait le tour
+         de la plaque. */
       .c-name{
         font-family:var(--serif); font-weight:700; font-size:1.1rem; line-height:1.14;
         text-align:center; color:var(--champagne);
@@ -139,7 +139,7 @@
         background:linear-gradient(rgba(6,6,9,.94), rgba(6,6,9,.94)) padding-box,
           conic-gradient(from var(--tp-angle, 0deg), #8a6a2f 0%, var(--gold) 24%, var(--gold2) 42%, #fff8dc 50%, var(--gold2) 58%, var(--gold) 76%, #8a6a2f 100%) border-box;
         padding:.42rem .5rem; margin-bottom:.6rem;
-        width:100%; max-width:100%; min-height:3.6rem; flex:none; overflow:visible;
+        width:100%; max-width:100%; height:4.3rem; min-height:4.3rem; flex:none; overflow:hidden;
         overflow-wrap:break-word;
         display:flex; align-items:center; justify-content:center;
         box-shadow:0 8px 22px rgba(0,0,0,.5), 0 0 14px rgba(201,164,92,.20);
@@ -153,7 +153,7 @@
         transition:transform .32s cubic-bezier(.3,.7,.3,1), filter .32s ease;
       }
       .c-frame{
-        width:100%; border:1px solid transparent; border-radius:.35rem; overflow:hidden;
+        width:100%; flex:none; border:1px solid transparent; border-radius:.35rem; overflow:hidden;
         box-shadow:0 12px 28px rgba(0,0,0,.55), 0 0 12px rgba(201,164,92,.16);
         background:linear-gradient(#101014, #101014) padding-box,
           conic-gradient(from var(--tp-angle, 0deg), #8a6a2f 0%, var(--gold) 24%, var(--gold2) 42%, #fff8dc 50%, var(--gold2) 58%, var(--gold) 76%, #8a6a2f 100%) border-box;
@@ -364,6 +364,7 @@
       }
       @media (min-width:481px) and (max-width:1024px){
         .comptoir{ width:10.8rem; height:17rem; }
+        .c-name{ height:4.05rem; min-height:4.05rem; }
         .room-head{ max-width:38rem; }
       }
       @media (max-height:480px) and (orientation:landscape){
@@ -957,6 +958,130 @@
       }
       /* Champs de saisie : texte net sans contour pour la frappe */
       input, select, textarea { text-shadow: none !important; -webkit-text-stroke: 0 !important; }
+    </style>
+    <style>
+      /* ---------- Pages d'univers complètes + Grand Hall vivant ----------
+         Le Grand Hall n'est plus une vitrine figée : son bandeau de
+         bienvenue porte la marque et deux actions directes, et chaque
+         catégorie touchée au sol ouvre sa PAGE d'univers — le même
+         procédé que le site Teranga Prestige d'origine : photo,
+         description complète de ce qui est proposé, prix, puis la
+         fiche détaillée (points, suppléments à cocher, ajout à la
+         demande, devis) au toucher de chaque prestation. Chaque page
+         se referme sur une bande devis : le visiteur est toujours à
+         un toucher de l'action. */
+
+      /* Empilement des fenêtres projetées : la fiche d'une prestation
+         s'ouvre PAR-DESSUS la page d'univers qui l'a appelée, et le
+         devis par-dessus tout — sans cela, la fiche s'ouvrait sous
+         la page d'univers et le visiteur ne voyait rien se passer. */
+      #sheet{ z-index:55; }
+      #quote-sheet{ z-index:58; }
+
+      /* Bandeau de bienvenue du Grand Hall */
+      .hall-hero{
+        padding:calc(5.1rem + env(safe-area-inset-top, 0px)) 1.25rem 0;
+        max-width:46rem;
+        animation:tp-hero-in .8s cubic-bezier(.22,.9,.3,1) both;
+      }
+      @keyframes tp-hero-in{ from{ opacity:0; transform:translateY(14px); } to{ opacity:1; transform:none; } }
+      .hall-hero h2{
+        font-family:var(--serif); font-weight:600; line-height:1.03;
+        font-size:clamp(2.3rem, 6.4vw, 4.2rem); color:var(--champagne);
+        margin:.35rem 0 .5rem; text-shadow:0 2px 22px rgba(0,0,0,.65);
+      }
+      .hall-hero p{
+        color:#ece4cd; font-size:clamp(.92rem, 2.4vw, 1.05rem); line-height:1.55;
+        max-width:38rem; margin:0; text-shadow:0 1px 12px rgba(0,0,0,.75);
+      }
+      .hall-cta{ display:flex; gap:.6rem; flex-wrap:wrap; margin-top:1.05rem; }
+      .hall-badges{ display:flex; gap:.45rem; flex-wrap:wrap; margin-top:.95rem; }
+      .hall-badges span{
+        border:1px solid var(--line); border-radius:999px; padding:.34rem .72rem;
+        font-size:.68rem; font-weight:800; letter-spacing:.1em; text-transform:uppercase;
+        color:var(--champagne); background:rgba(8,8,10,.58); backdrop-filter:blur(4px);
+      }
+      @media (max-width:480px){
+        .hall-hero{ padding-top:calc(4.5rem + env(safe-area-inset-top, 0px)); }
+        .hall-hero h2{ font-size:clamp(1.85rem, 8.6vw, 2.5rem); }
+        .hall-hero p{ display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+        .hall-badges span{ padding:.28rem .6rem; font-size:.62rem; }
+      }
+      @media (max-height:480px) and (orientation:landscape){
+        /* Paysage court : le Hall laisse toute la place aux comptoirs,
+           la marque reste portée par l'en-tête et le concierge. */
+        .hall-hero{ display:none; }
+      }
+
+      /* Cartes des pages d'univers : photo, nom, DESCRIPTION complète
+         de la prestation, prix et action — hauteurs régulières, la
+         description est bornée à trois lignes pour que les cartes
+         d'une même page restent alignées et propres. */
+      .world-card{ min-height:6.4rem; animation:tp-card-in .5s cubic-bezier(.22,.9,.3,1) both, tp-border-spin 6s linear infinite; }
+      .world-grid .world-card:nth-child(2){ animation-delay:.05s, -1.4s; }
+      .world-grid .world-card:nth-child(3){ animation-delay:.1s, -2.8s; }
+      .world-grid .world-card:nth-child(4){ animation-delay:.15s, -4.2s; }
+      .world-grid .world-card:nth-child(5){ animation-delay:.2s, -.7s; }
+      .world-grid .world-card:nth-child(6){ animation-delay:.25s, -2.1s; }
+      .world-grid .world-card:nth-child(7){ animation-delay:.3s, -3.5s; }
+      .world-grid .world-card:nth-child(8){ animation-delay:.35s, -4.9s; }
+      .world-grid .world-card:nth-child(9){ animation-delay:.4s, -1.1s; }
+      .world-grid .world-card:nth-child(10){ animation-delay:.45s, -2.5s; }
+      .world-grid .world-card:nth-child(11){ animation-delay:.5s, -3.9s; }
+      .world-grid .world-card:nth-child(12){ animation-delay:.55s, -5.3s; }
+      @keyframes tp-card-in{ from{ opacity:0; transform:translateY(12px); } to{ opacity:1; transform:none; } }
+      .world-card .wd{
+        font-size:.8rem; color:#d9d1ba; line-height:1.45; font-weight:500;
+        display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden;
+      }
+      .world-card .wgo{
+        color:var(--gold2); font-size:.66rem; font-weight:800;
+        letter-spacing:.15em; text-transform:uppercase; margin-top:auto; padding-top:.3rem;
+      }
+      .world-card:active .wgo{ color:#fff3d6; }
+
+      /* Bande de confiance sous la présentation de chaque univers */
+      .world-trust{ display:flex; gap:.4rem; flex-wrap:wrap; margin:0 0 .85rem; }
+      .world-trust span{
+        border:1px solid var(--line); border-radius:999px; padding:.3rem .65rem;
+        font-size:.64rem; font-weight:800; letter-spacing:.1em; text-transform:uppercase;
+        color:var(--gold2); background:rgba(201,164,92,.08);
+      }
+
+      /* Bande devis en bas de chaque page d'univers : l'action, toujours */
+      .world-promo{
+        margin-top:.95rem; border:1px solid var(--line); border-radius:.9rem;
+        background:linear-gradient(160deg, rgba(201,164,92,.16), rgba(201,164,92,.05));
+        padding:1rem 1.05rem 1.05rem; text-align:left;
+      }
+      .world-promo b{ font-family:var(--serif); font-size:1.35rem; font-weight:600; color:var(--champagne); display:block; line-height:1.15; }
+      .world-promo p{ color:#ddd6c4; font-size:.88rem; line-height:1.55; margin:.35rem 0 .8rem; }
+      .world-promo .btn{ width:100%; }
+
+      /* Reflet doré qui traverse les boutons d'action — la marque vit */
+      .btn-gold{ position:relative; overflow:hidden; }
+      .btn-gold::after{
+        content:""; position:absolute; top:0; bottom:0; left:-60%; width:38%;
+        background:linear-gradient(100deg, rgba(255,255,255,0), rgba(255,255,255,.5), rgba(255,255,255,0));
+        transform:skewX(-18deg); pointer-events:none;
+        animation:tp-sheen 4.2s ease-in-out infinite;
+      }
+      @keyframes tp-sheen{ 0%, 58%{ left:-60%; } 88%, 100%{ left:135%; } }
+
+      /* Contour noir pour les nouveaux textes blancs/champagne */
+      .world-card .wd, .world-card .wgo, .world-trust span,
+      .world-promo b, .hall-badges span, .hall-cta .btn-ghost{
+        text-shadow:
+          -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000,
+           0 -1px 0 #000, 0 1px 0 #000, -1px 0 0 #000, 1px 0 0 #000,
+           0 2px 10px rgba(0,0,0,.9);
+      }
+      .hall-hero h2{ -webkit-text-stroke:.7px #000; paint-order:stroke fill; }
+
+      @media (prefers-reduced-motion: reduce){
+        .hall-hero, .world-card{ animation:none; }
+        .btn-gold::after{ animation:none; display:none; }
+      }
     </style>
   </head>
   <body>
@@ -2144,27 +2269,32 @@ function openWorld(salonIdx){
     html += '<div class="world-hero"><img src="f-4dfef172f1cb.jpg" alt="Le hall d\'un palace de Dakar" /><span class="w-badge">Le Grand Hall</span></div>';
     html += '<div class="world-body"><div class="cat-tag">Boutique virtuelle — tous les univers</div>' +
       '<h3>Sept univers à découvrir</h3>' +
-      '<p class="desc">Chaque comptoir hologramme de la boutique ouvre un univers. Choisissez le vôtre : sa catégorie se projette ici, avec toutes ses prestations.</p><div class="world-grid">';
+      '<p class="desc">Chaque univers s\u2019ouvre comme une page du site : sa présentation, ses prestations en photos avec leurs descriptions et leurs prix. Touchez un univers pour entrer, puis une prestation pour sa fiche complète — options, suppléments et devis, comme sur le site Teranga Prestige.</p>' +
+      '<div class="world-trust"><span>Devis gratuit</span><span>Réponse sous 30 min</span><span>Concierge 7j/7</span></div><div class="world-grid">';
     CATS.slice(1).forEach(function(c, i){
       var items = worldItems(i + 1);
       var img = items.length ? items[0].ref.img : "f-248643b93997.webp";
-      html += '<button type="button" class="world-card" data-world="' + (i + 1) + '"><img src="' + img + '" alt="" loading="lazy" /><span class="cb"><b>' + esc(c.name) + '</b><span class="pr">' + esc(c.count) + '</span></span></button>';
+      html += '<button type="button" class="world-card" data-world="' + (i + 1) + '"><img src="' + img + '" alt="" loading="lazy" /><span class="cb"><b>' + esc(c.name) + '</b><span class="wd">' + esc(WORLD_INTROS[c.id] || "") + '</span><span class="pr">' + esc(c.count) + '</span><span class="wgo">Entrer dans l\u2019univers →</span></span></button>';
     });
-    html += '</div></div>';
+    html += '</div>' +
+      '<div class="world-promo"><b>Vous savez déjà ce qu\u2019il vous faut ?</b><p>Composez directement votre demande : votre concierge vous répond sous 30 minutes, 7j/7 de 7 h à minuit (heure de Dakar), avec un devis gratuit et sans engagement.</p><button type="button" class="btn btn-gold" data-wpromo="0">Composer ma demande de devis</button></div></div>';
     acts.innerHTML = '<button type="button" class="btn btn-gold" style="flex:1" id="w-close">Retourner à la visite</button>';
   } else {
     var items = worldItems(salonIdx);
     var hero = items.length ? items[0].ref : null;
     html += '<div class="world-hero"><img src="' + (hero ? hero.img : "f-248643b93997.webp") + '" alt="' + esc(hero ? (hero.alt || hero.name) : cat.name) + '" /><span class="w-badge">' + esc(cat.count) + '</span></div>';
-    html += '<div class="world-body"><div class="cat-tag">Vous avez traversé l\'hologramme</div>' +
+    html += '<div class="world-body"><div class="cat-tag">Univers Teranga Prestige — ' + esc(cat.count) + '</div>' +
       '<h3>' + esc(cat.name) + '</h3>' +
-      '<p class="desc">' + esc(WORLD_INTROS[cat.id] || "") + '</p><div class="world-grid">';
+      '<p class="desc">' + esc(WORLD_INTROS[cat.id] || "") + '</p>' +
+      '<div class="world-trust"><span>Devis gratuit</span><span>Réponse sous 30 min</span><span>Concierge 7j/7</span></div><div class="world-grid">';
     items.forEach(function(it, i){
       var r = it.ref;
       var sub = it.kind === "exc" ? (r.dur + " · " + r.price) : (it.kind === "form" ? (r.price + " · " + r.per) : r.price);
-      html += '<button type="button" class="world-card" data-witem="' + i + '"><img src="' + r.img + '" alt="' + esc(r.alt || r.name) + '" loading="lazy" /><span class="cb"><b>' + esc(r.name) + '</b><span class="pr">' + esc(sub) + '</span></span></button>';
+      var wd = it.kind === "exc" ? r.desc : (it.kind === "form" ? (r.per + " — " + r.includes.join(" · ")) : r.desc);
+      html += '<button type="button" class="world-card" data-witem="' + i + '"><img src="' + r.img + '" alt="' + esc(r.alt || r.name) + '" loading="lazy" /><span class="cb"><b>' + esc(r.name) + '</b><span class="wd">' + esc(wd) + '</span><span class="pr">' + esc(sub) + '</span><span class="wgo">Voir la fiche complète →</span></span></button>';
     });
-    html += '</div></div>';
+    html += '</div>' +
+      '<div class="world-promo"><b>Un projet, une date, une envie ?</b><p>Votre concierge compose votre devis gratuit sous 30 minutes — prestations, options et suppléments de cet univers, sans engagement. Vous validez, la Maison orchestre tout.</p><button type="button" class="btn btn-gold" data-wpromo="' + salonIdx + '">Demander mon devis gratuit</button></div></div>';
     acts.innerHTML =
       '<button type="button" class="btn btn-ghost" id="w-close">Retourner à la visite</button>' +
       '<button type="button" class="btn btn-gold" id="w-quote">Demander un devis</button>';
@@ -2186,6 +2316,20 @@ function openWorld(salonIdx){
   });
   scroll.querySelectorAll("[data-world]").forEach(function(b){
     b.addEventListener("click", function(){ openWorld(+b.getAttribute("data-world")); });
+  });
+  /* Bande devis de la page d'univers : même parcours que le bouton
+     « Demander un devis » — devis verrouillé sur l'univers affiché
+     (ou libre depuis la page des sept univers). */
+  scroll.querySelectorAll("[data-wpromo]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var fromHall = b.getAttribute("data-wpromo") === "0";
+      var targetCat = (!fromHall && CATS[salonIdx]) ? CATS[salonIdx].id : null;
+      closeSheet("world-sheet");
+      setTimeout(function(){
+        if (targetCat) openQuote(targetCat);
+        else { window.__tpActiveCat = "accueil"; openQuote(); }
+      }, 330);
+    });
   });
   var wc = acts.querySelector("#w-close");
   if (wc) wc.addEventListener("click", function(){ closeTopSheet(false); });
@@ -2397,6 +2541,22 @@ CATS.forEach(function(cat, idx){
       '<p>' + esc(WORLD_INTROS[cat.id] || "") + '</p>' +
       '<button type="button" class="btn btn-gold room-enter" data-enter="' + idx + '">Entrer dans l\u2019univers</button>';
     inner.appendChild(head);
+  } else {
+    /* Le Grand Hall accueille comme la page d'accueil du site :
+       la marque, la promesse, deux actions directes — puis les
+       sept univers posés au sol, chacun ouvrant sa page complète. */
+    var hero = document.createElement("div");
+    hero.className = "hall-hero";
+    hero.innerHTML =
+      '<div class="cat-tag">Conciergerie privée — Dakar · Sénégal</div>' +
+      '<h2>Le Sénégal, orchestré comme un palace.</h2>' +
+      '<p>Accueil VIP à l\u2019aéroport, chauffeur privé, palaces, excursions et événements : touchez un univers au sol — sa page s\u2019ouvre avec photos, descriptions et prix, puis la fiche de chaque prestation, ses options et votre devis gratuit.</p>' +
+      '<div class="hall-cta">' +
+        '<button type="button" class="btn btn-gold" data-hall-quote>Composer ma demande</button>' +
+        '<button type="button" class="btn btn-ghost" data-hall-formules>Formules Signature</button>' +
+      '</div>' +
+      '<div class="hall-badges"><span>Devis gratuit</span><span>Réponse sous 30 min</span><span>Concierge 7j/7</span><span>Sans engagement</span></div>';
+    inner.appendChild(hero);
   }
   var floor = document.createElement("div");
   floor.className = "floor";
@@ -2456,6 +2616,20 @@ CATS.forEach(function(cat, idx){
 });
   tourEl.querySelectorAll("[data-enter]").forEach(function(b){
     b.addEventListener("click", function(){ openWorld(+b.getAttribute("data-enter")); });
+  });
+  tourEl.querySelectorAll("[data-hall-quote]").forEach(function(b){
+    b.addEventListener("click", function(){
+      window.__tpActiveCat = "accueil"; /* depuis le Hall, le devis s'ouvre libre, toutes catégories */
+      openQuote();
+      hideHint();
+    });
+  });
+  tourEl.querySelectorAll("[data-hall-formules]").forEach(function(b){
+    b.addEventListener("click", function(){
+      window.__tpActiveCat = "formules";
+      portalDive(function(){ openWorld(7); });
+      hideHint();
+    });
   });
   tourEl.querySelectorAll("[data-start]").forEach(function(b){
     b.addEventListener("click", function(){ goToSalon(1); });
