@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr" data-tp-build="2026-12-27-v31-12-categories-devis-whatsapp-animations">
+<html lang="fr" data-tp-build="2026-12-27-v41-conversion-autonome">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -12,6 +12,11 @@
     <meta http-equiv="Expires" content="0" />
     <link rel="icon" href="data:," />
     <title>Teranga Prestige — Boutique Virtuelle</title>
+    <meta name="description" content="Teranga Prestige — conciergerie de luxe au Sénégal. Transferts AIBD, excursions privées, palaces de Dakar, beauté à Saly : visitez la boutique, composez votre séjour, le concierge répond sous 30 minutes, 7j/7." />
+    <meta property="og:title" content="Teranga Prestige — Boutique Virtuelle" />
+    <meta property="og:description" content="Le Sénégal, orchestré comme un palace. Composez votre séjour en deux touchers — devis gratuit, réponse sous 30 minutes, 7j/7." />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="f-248643b93997.webp" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -1213,6 +1218,99 @@
         .menu-item:active, .need-chip:active, .dlg-choice:active{ transform:none; }
       }
     </style>
+    <style>
+      /* ---------- Conversion autonome (v41) ----------
+         Le site travaille seul : une barre d'action toujours à portée
+         de pouce, un parcours qui compose le séjour en deux touchers,
+         une suggestion d'association par fiche, et le concierge qui
+         relance en douceur. Rien d'autre : pas de badge, pas de bande
+         en double — l'action, au bon moment, au bon endroit. */
+
+      /* Barre d'action permanente : au-dessus de la navigation,
+         décalée à droite du concierge sur téléphone, centrée ensuite.
+         Deux états seulement — composer (rien choisi) ou envoyer
+         (une demande existe) — et elle s'efface dès qu'une fenêtre
+         s'ouvre, pour ne jamais gêner un parcours en cours. */
+      #cbar{
+        position:fixed; z-index:19;
+        left:calc(var(--conc-h) * .315 + 1.15rem); right:.7rem;
+        bottom:calc(4.45rem + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+        display:flex; align-items:center; gap:.6rem;
+        background:rgba(9,9,12,.9); border:1px solid var(--line); border-radius:999px;
+        padding:.42rem .45rem .42rem .95rem; backdrop-filter:blur(8px);
+        box-shadow:0 14px 34px rgba(0,0,0,.55), 0 0 16px rgba(201,164,92,.16);
+        opacity:0; transform:translateY(10px); pointer-events:none;
+        transition:opacity .35s ease, transform .35s cubic-bezier(.22,.9,.3,1);
+      }
+      #cbar.on{ opacity:1; transform:none; pointer-events:auto; }
+      @media (min-width:760px){
+        #cbar{ left:50%; right:auto; width:min(38rem, 62vw); transform:translate(-50%, 10px); }
+        #cbar.on{ transform:translate(-50%, 0); }
+      }
+      .cbar-txt{ flex:1; min-width:0; color:#e9e2cf; font-size:.82rem; font-weight:600; line-height:1.3; background:none; border:0; text-align:left; padding:.2rem 0; }
+      .cbar-txt b{ color:var(--champagne); font-family:var(--serif); font-size:.98rem; font-weight:700; letter-spacing:.02em; }
+      .cbar-txt .tot{ color:var(--gold2); font-weight:800; white-space:nowrap; }
+      .cbar-txt .cnt{
+        display:inline-flex; align-items:center; justify-content:center;
+        background:var(--gold); color:#191204; border-radius:999px;
+        min-width:1.25rem; height:1.25rem; padding:0 .3rem; margin-right:.35rem;
+        font-size:.72rem; font-weight:800; vertical-align:-.28rem;
+      }
+      #cbar.pop .cbar-txt .cnt{ animation:tp-pop .45s cubic-bezier(.22,.9,.3,1); }
+      @keyframes tp-pop{ 35%{ transform:scale(1.45); } }
+      .cbar-btn{ flex:none; border-radius:999px; padding:.62rem 1rem; font-size:.84rem; }
+      @media (max-width:480px){
+        .cbar-txt{ font-size:.76rem; }
+        .cbar-txt b{ font-size:.9rem; }
+        .cbar-btn{ padding:.58rem .8rem; font-size:.8rem; }
+      }
+
+      /* Parcours « Composer mon séjour » : deux questions, des choix
+         tactiles, puis la sélection composée — prête à envoyer. */
+      .trip-q{ font-family:var(--serif); font-size:1.3rem; font-weight:600; color:var(--champagne); margin:1rem 0 .55rem; line-height:1.15; }
+      .trip-grid{ display:grid; grid-template-columns:1fr 1fr; gap:.5rem; }
+      @media (max-width:480px){ .trip-grid{ grid-template-columns:1fr; } }
+      .trip-chip{
+        text-align:left; background:rgba(255,255,255,.03); border:1px solid var(--line-soft);
+        border-radius:.8rem; padding:.7rem .85rem; color:var(--ink);
+        display:flex; flex-direction:column; gap:.12rem;
+        transition:transform .16s ease, border-color .2s ease, background-color .2s ease;
+      }
+      .trip-chip b{ font-family:var(--serif); font-size:1.08rem; font-weight:600; color:var(--champagne); line-height:1.15; }
+      .trip-chip span{ font-size:.74rem; color:var(--muted); line-height:1.35; }
+      .trip-chip:active{ transform:scale(.98); }
+      .trip-chip.on{ border-color:var(--gold); background:rgba(201,164,92,.13); }
+      .trip-chip.on b{ color:var(--gold2); }
+      .trip-total{
+        margin-top:.8rem; border:1px solid var(--line); border-radius:.7rem; padding:.65rem .85rem;
+        background:rgba(201,164,92,.07); display:flex; align-items:center; gap:.7rem; flex-wrap:wrap;
+      }
+      .trip-total .amount{ font-family:var(--serif); font-size:1.45rem; font-weight:700; color:var(--gold2); }
+      .trip-total .meta{ font-size:.78rem; color:var(--muted); flex:1; min-width:9rem; line-height:1.45; }
+      .trip-steps{ display:flex; gap:.4rem; margin-top:.9rem; }
+      .trip-steps i{ flex:1; height:.28rem; border-radius:99px; background:rgba(201,164,92,.22); display:block; }
+      .trip-steps i.on{ background:linear-gradient(90deg, var(--gold2), var(--gold)); }
+
+      /* Suggestion d'association, au bas de chaque fiche : UNE seule,
+         celle qui complète naturellement la prestation regardée. */
+      .pair{
+        margin-top:1rem; border:1px solid var(--line-soft); border-radius:.8rem;
+        background:rgba(201,164,92,.06); padding:.7rem .8rem;
+        display:flex; align-items:center; gap:.7rem;
+      }
+      .pair .pair-k{ font-size:.62rem; font-weight:800; letter-spacing:.22em; text-transform:uppercase; color:var(--gold); flex:none; }
+      .pair .pair-b{ flex:1; min-width:0; background:none; border:0; text-align:left; padding:.1rem 0; color:var(--ink); }
+      .pair .pair-b b{ display:block; font-size:.92rem; line-height:1.25; }
+      .pair .pair-b span{ display:block; font-size:.76rem; color:var(--gold2); font-weight:800; margin-top:.12rem; }
+      .pair .pair-go{ flex:none; color:var(--gold2); font-size:1.15rem; font-weight:800; }
+      .pair:active{ border-color:var(--gold); }
+
+      @media (prefers-reduced-motion: reduce){
+        #cbar{ transition:none; }
+        #cbar.pop .cbar-txt .cnt{ animation:none; }
+        .trip-chip{ transition:none; }
+      }
+    </style>
   </head>
   <body>
 
@@ -1224,7 +1322,6 @@
       <button id="intro-play" type="button" aria-label="Lancer la vidéo avec le son">
         <span class="ring"><svg width="34" height="34" viewBox="0 0 24 24" fill="#e8cf8f" aria-hidden="true"><path d="M6 3.8v16.4c0 .9 1 1.5 1.8 1L21 13a1.15 1.15 0 0 0 0-2L7.8 2.9C7 2.4 6 2.9 6 3.8Z"/></svg></span>
         <b>TERANGA PRESTIGE</b>
-        <span>Lancer la vidéo</span>
       </button>
       <button id="intro-skip" type="button">Passer l'intro →</button>
     </div>
@@ -1260,17 +1357,17 @@
     <div id="dialogue" aria-hidden="true" role="dialog" aria-label="Dialogue avec votre concierge">
       <div class="dlg-head">
         <img src="f-9e684b0097c6.jpg" alt="Votre concierge Teranga Prestige" />
-        <div class="who"><b>Votre concierge</b><span>Réception · Teranga Prestige</span></div>
+        <div class="who"><b>Votre concierge</b></div>
         <button type="button" class="dlg-x" id="dlg-x" aria-label="Fermer le dialogue">✕</button>
       </div>
-      <p class="dlg-say" id="dlg-say">Bonjour, et bienvenue chez Teranga Prestige. Je suis votre concierge — l'accueil, le chauffeur de maître et la conciergerie, c'est moi. Que puis-je faire pour vous ?</p>
+      <p class="dlg-say" id="dlg-say">Bonjour, et bienvenue chez Teranga Prestige. Que puis-je faire pour vous ?</p>
       <div class="dlg-choices" id="dlg-choices"></div>
     </div>
 
     <!-- Bulle de réaction du concierge, affichée au-dessus de lui dans le hall.
          Quand elle porte une proposition, elle est tactile : la toucher
          ouvre directement ce qu'il propose, avec la transition. -->
-    <div id="bubble" aria-hidden="true"><div class="bb"><b>Votre concierge</b><span id="bubble-text"></span><span class="go" id="bubble-go" hidden>Touchez — je vous y installe ▸</span></div></div>
+    <div id="bubble" aria-hidden="true"><div class="bb"><b>Votre concierge</b><span id="bubble-text"></span><span class="go" id="bubble-go" hidden>Voir ▸</span></div></div>
 
     <!-- HUD bas : navigation entre salons -->
     <nav class="hud-bottom" aria-label="Navigation entre les salons">
@@ -1299,9 +1396,7 @@
       <button class="sheet-x" data-close="salons-sheet" type="button" aria-label="Fermer">✕</button>
       <div class="sheet-scroll">
         <div class="q-head">
-          <div class="cat-tag">Boutique virtuelle</div>
           <h3>Les salons de la boutique</h3>
-          <p>Choisissez un salon : la visite vous y emmène.</p>
         </div>
         <div class="menu-grid" id="salons-grid"></div>
       </div>
@@ -1327,6 +1422,19 @@
       <div class="sheet-scroll" id="quote-scroll"></div>
       <div class="sheet-actions" id="quote-actions"></div>
     </section>
+
+    <!-- Fenêtre projetée : le parcours autonome « Composer mon séjour » -->
+    <section class="sheet" id="trip-sheet" role="dialog" aria-modal="true" aria-label="Composer mon séjour" hidden>
+      <button class="sheet-x" data-close="trip-sheet" type="button" aria-label="Fermer">✕</button>
+      <div class="sheet-scroll" id="trip-scroll"></div>
+      <div class="sheet-actions" id="trip-actions"></div>
+    </section>
+
+    <!-- Barre d'action permanente : composer, ou envoyer sa demande -->
+    <div id="cbar" aria-hidden="true">
+      <button type="button" class="cbar-txt" id="cbar-txt"></button>
+      <button type="button" class="btn btn-gold cbar-btn" id="cbar-btn">Composer mon séjour</button>
+    </div>
 
     <!-- Catalogue 2D (secours + lecture rapide) -->
     <div id="catalogue" aria-label="Catalogue complet"></div>
@@ -1575,10 +1683,9 @@ function suppHTML(kind, name, options){
   var rows = options.map(function(o){
     var on = suppOpts(name).indexOf(o) >= 0;
     return '<label class="opt-item"><input type="checkbox" data-supp value="' + esc(o) + '"' + (on ? ' checked' : '') + ' />' +
-      '<span class="t"><b>' + esc(o) + '</b></span><span class="pr">Sur devis</span></label>';
+      '<span class="t"><b>' + esc(o) + '</b></span></label>';
   }).join("");
-  return '<div class="opt-block"><h4>Options en plus — suppléments</h4>' +
-    '<p class="opt-note">Sur devis — cochez vos envies : elles partent avec la prestation dans votre demande, jusqu\'au devis envoyé.</p>' +
+  return '<div class="opt-block"><h4>Options en plus — sur devis</h4>' +
     '<div class="opt-list">' + rows + '</div></div>';
 }
 function pointsHTML(points){
@@ -1668,12 +1775,6 @@ document.addEventListener("keydown", function(e){ if (e.key === "Escape") closeT
 var currentItem = null; /* {kind:'svc'|'exc'|'form', data, cat} */
 var estState = { from:0, to:3, pax:1, veh:0 };
 
-function stepsHTML(){
-  return '<div class="opt-block"><h4>Comment ça se passe</h4><ul class="incl-list">' +
-    '<li>Cochez vos suppléments ci-dessus, puis ajoutez la prestation à votre demande — tout se retrouve dans « Ma demande »</li>' +
-    '<li>Devis gratuit sous 30 minutes, 7j/7 de 7 h à minuit (heure de Dakar)</li>' +
-    '<li>Vous confirmez : votre concierge orchestre tout, vous n\'avez plus qu\'à profiter</li></ul></div>';
-}
 function openPalace(p){
   currentItem = { kind:"palace", data:p, cat:"hotels" };
   window.__tpActiveCat = "hotels";
@@ -1684,11 +1785,12 @@ function openPalace(p){
   html += '<h3 id="sheet-title">' + esc(p.name) + '</h3>';
   html += '<p class="desc">' + esc(p.desc) + '</p>';
   html += pointsHTML(["Adresse visitée et sélectionnée par notre équipe", "Avantages négociés : petit-déjeuner, surclassement, départ tardif", "Un seul interlocuteur pour tout le séjour", "Le tarif annoncé est le tarif payé, sans frais cachés"]);
-  html += stepsHTML();
+  html += pairHTML("hotels", p.name);
   html += '</div>';
   document.getElementById("sheet-scroll").innerHTML = html;
   document.getElementById("sheet-scroll").scrollTop = 0;
   renderSheetActions();
+  wirePair();
   openSheet("sheet");
 }
 function openService(svc){
@@ -1697,7 +1799,6 @@ function openService(svc){
   var html = "";
   html += '<div class="sheet-hero"><img src="' + svc.img + '" alt="' + esc(svc.alt) + '" /><span class="price-badge">' + esc(svc.price) + '</span></div>';
   html += '<div class="sheet-body">';
-  html += '<div class="cat-tag">' + esc(catName(svc.cat)) + '</div>';
   html += '<h3 id="sheet-title">' + esc(svc.name) + '</h3>';
   html += '<p class="desc">' + esc(svc.desc) + '</p>';
   var det = SVC_DETAIL[svc.name];
@@ -1705,11 +1806,12 @@ function openService(svc){
   if (svc.estimator) html += estimatorHTML();
   if (svc.excursions) html += excursionsHTML();
   html += suppHTML("svc", svc.name, det ? det.options : SVC_FALLBACK_OPTIONS);
-  html += stepsHTML();
+  html += pairHTML(svc.cat, svc.name);
   html += '</div>';
   document.getElementById("sheet-scroll").innerHTML = html;
   document.getElementById("sheet-scroll").scrollTop = 0;
   renderSheetActions();
+  wirePair();
   if (svc.estimator) wireEstimator();
   if (svc.excursions) wireExcursions();
   wireSupplements("svc", svc.name, svc.cat);
@@ -1724,13 +1826,13 @@ function openExcursion(exc){
   html += '<div class="cat-tag">Excursions privées · ' + esc(exc.dur) + '</div>';
   html += '<h3 id="sheet-title">' + esc(exc.name) + '</h3>';
   html += '<p class="desc">' + esc(exc.desc) + '</p>';
-  html += '<p class="desc">Excursion privée : votre véhicule, votre guide, votre rythme. Départ depuis Dakar ou votre hôtel.</p>';
   html += suppHTML("exc", exc.name, EXC_OPTIONS);
-  html += stepsHTML();
+  html += pairHTML("excursions", exc.name);
   html += '</div>';
   document.getElementById("sheet-scroll").innerHTML = html;
   document.getElementById("sheet-scroll").scrollTop = 0;
   renderSheetActions();
+  wirePair();
   wireSupplements("exc", exc.name, "excursions");
   openSheet("sheet");
 }
@@ -1746,11 +1848,12 @@ function openFormule(f){
   f.includes.forEach(function(x){ html += '<li>' + esc(x) + '</li>'; });
   html += '</ul></div>';
   html += suppHTML("form", f.name, PACK_OPTIONS[Math.max(0, FORMULES.indexOf(f))] || PACK_OPTIONS[0]);
-  html += stepsHTML();
+  html += pairHTML("formules", f.name);
   html += '</div>';
   document.getElementById("sheet-scroll").innerHTML = html;
   document.getElementById("sheet-scroll").scrollTop = 0;
   renderSheetActions();
+  wirePair();
   wireSupplements("form", f.name, "formules");
   openSheet("sheet");
 }
@@ -1815,7 +1918,7 @@ function estRefresh(){
   a.textContent = r.price != null ? fmt(r.price) : "Sur devis";
   m.textContent = r.route + (r.d ? " · " + r.d.km + " · " + r.d.time : "") + " · " + r.veh.name +
     (r.forcedVan ? " (van appliqué au-delà de 4 passagers)" : "") +
-    (r.d ? " · péages et attente inclus · tarif indicatif, devis ferme sous 30 minutes" : " · tarif exact confirmé dans votre devis gratuit · péages inclus");
+    (r.d ? " · péages et attente inclus" : "");
   var key = selKey("svc", "Transfert aéroport premium");
   if (selection[key]) selection[key].label = "Transfert aéroport premium — " + r.route + " · " + r.veh.name + " · " + (r.price != null ? fmt(r.price) + " (indicatif)" : "sur devis");
 }
@@ -1838,7 +1941,7 @@ function excursionsHTML(){
   var rows = EXCURSIONS.map(function(x, i){
     var on = selHas("exc", x.name);
     return '<label class="opt-item"><input type="checkbox" data-exc="' + i + '"' + (on ? ' checked' : '') + ' />' +
-      '<span class="t"><b>' + esc(x.name) + '</b><span>' + esc(x.dur) + ' — détail complet de chaque excursion dans le Catalogue, en haut de l\'écran.</span></span>' +
+      '<span class="t"><b>' + esc(x.name) + '</b><span>' + esc(x.dur) + '</span></span>' +
       '<span class="pr">' + esc(x.price) + '</span></label>';
   }).join("");
   return '<div class="opt-block"><h4>Choisissez vos excursions — sur devis</h4><div class="opt-list">' + rows + '</div></div>';
@@ -1907,14 +2010,9 @@ function openQuote(catId){
   if (lock === "accueil") lock = null;
   window.__tpQuoteLock = lock;
   var html = "";
-  html += '<div class="q-head"><div class="cat-tag">Teranga Prestige — Devis gratuit</div><h3>Votre demande de devis</h3>' +
-    '<p>Réponse sous 30 minutes, 7j/7 de 7 h à minuit (heure de Dakar). Le jour de votre arrivée, on reste joignables en continu.</p>';
-  if (lock){
-    html += '<div class="cat-lock"><span>◆</span><span><b>Univers : ' + esc(catName(lock) || "Formules Signature") + '.</b> Votre parcours reste dans cette catégorie, du choix des prestations jusqu\'à l\'envoi du devis — rien d\'autre ne s\'y mélange.</span></div>';
-  }
-  html += '</div>';
+  html += '<div class="q-head"><h3>Votre demande de devis</h3></div>';
   html += '<div class="sheet-body" style="padding-top:.2rem">';
-  html += '<div class="opt-block" style="margin-top:.4rem"><h4>Vos prestations — cochez, décochez</h4>' + quoteGroupsHTML(lock) + '</div>';
+  html += '<div class="opt-block" style="margin-top:.4rem"><h4>Vos prestations</h4>' + quoteGroupsHTML(lock) + '</div>';
   html += '<div class="q-fields">' +
     '<div class="field"><label for="q-name">Votre nom *</label><input id="q-name" type="text" autocomplete="name" placeholder="Nom et prénom" /></div>' +
     '<div class="field"><label for="q-phone">Téléphone / WhatsApp *</label><input id="q-phone" type="tel" autocomplete="tel" placeholder="+33 …" /></div>' +
@@ -1924,7 +2022,6 @@ function openQuote(catId){
     '<div class="field full"><label for="q-msg">Vos envies, en quelques mots</label><textarea id="q-msg" rows="3" placeholder="Vol, hôtel, envies particulières…"></textarea></div>' +
     '</div>';
   html += '<div class="err" id="q-err"></div>';
-  html += '<p class="clause">Votre demande part complète — prestations, suppléments et coordonnées — sur WhatsApp : c\'est votre concierge qui la reçoit et qui vous répond.</p>';
   html += '<p class="clause">Teranga Prestige agit comme intermédiaire de mise en relation entre ses clients et des partenaires locaux sélectionnés au Sénégal ; les prestations sont réalisées par ces partenaires. Devis gratuit et sans engagement.</p>';
   html += '</div>';
   document.getElementById("quote-scroll").innerHTML = html;
@@ -2023,10 +2120,7 @@ function readQuoteForm(){
 function showQuoteSent(f, viaWhatsApp){
   document.getElementById("quote-scroll").innerHTML =
     '<div class="sent-box"><div class="tick">✓</div><h3>' + (viaWhatsApp ? "Demande prête dans WhatsApp" : "Demande envoyée") + '</h3>' +
-    (viaWhatsApp
-      ? '<p>Merci ' + esc(f.name.split(" ")[0]) + ' — WhatsApp vient de s\'ouvrir avec votre demande complète, déjà écrite. Touchez « Envoyer » dans WhatsApp : votre concierge la reçoit aussitôt et vous répond sous 30 minutes, 7j/7 de 7 h à minuit (heure de Dakar), au ' + esc(f.phone) + '.</p>'
-      : '<p>Merci ' + esc(f.name.split(" ")[0]) + ' — votre concierge Teranga Prestige vous répond sous 30 minutes, 7j/7 de 7 h à minuit (heure de Dakar), au ' + esc(f.phone) + '.</p>') +
-    '<p>Un récapitulatif de votre sélection reste visible dans « Ma demande ».</p></div>';
+    '<p>Merci ' + esc(f.name.split(" ")[0]) + ' — votre concierge vous répond sous 30 minutes, 7j/7, au ' + esc(f.phone) + '.</p></div>';
   document.getElementById("quote-actions").innerHTML = '<button type="button" class="btn btn-gold" style="flex:1" id="q-back">Retourner à la boutique</button>';
   document.getElementById("q-back").addEventListener("click", function(){ closeTopSheet(false); });
 }
@@ -2099,7 +2193,7 @@ var dialogueEl = document.getElementById("dialogue");
 function openDialogue(){
   buildDlgChoices();
   var say = document.getElementById("dlg-say");
-  if (say) say.textContent = "Bonjour, et bienvenue chez Teranga Prestige. Je suis votre concierge — l'accueil, le chauffeur de maître et la conciergerie, c'est moi. Choisissez un univers, je vous y emmène — et ce sera le vôtre jusqu'au devis.";
+  if (say) say.textContent = "Bonjour, et bienvenue chez Teranga Prestige. Que puis-je faire pour vous ?";
   if (window.__tpBubbleHide) window.__tpBubbleHide();
   if (window.__tpConciergeReact) window.__tpConciergeReact("greet");
   dialogueEl.classList.add("on");
@@ -2183,7 +2277,7 @@ function buildDlgChoices(){
   a.className = "dlg-choice wa";
   a.href = "https://wa.me/33612159571?text=" + encodeURIComponent("Bonjour, je visite la boutique virtuelle Teranga Prestige et j'aimerais un renseignement.");
   a.target = "_blank"; a.rel = "noopener";
-  a.textContent = "Parler à la conciergerie 24/7 — WhatsApp";
+  a.textContent = "Parler à la conciergerie 24/7";
   box.appendChild(a);
 }
 buildDlgChoices();
@@ -2222,26 +2316,23 @@ document.getElementById("bubble").addEventListener("click", function(){
 document.getElementById("dlg-x").addEventListener("click", closeDialogue);
 function openGuide(){
   var html = "";
-  html += '<div class="sheet-hero"><img src="f-9e684b0097c6.jpg" alt="Votre concierge Teranga Prestige, en costume, son dossier à la main, dans le hall d\'un palace" style="object-position:top" /><span class="price-badge">Conciergerie 24/7</span></div>';
+  html += '<div class="sheet-hero"><img src="f-9e684b0097c6.jpg" alt="Votre concierge Teranga Prestige, en costume, son dossier à la main, dans le hall d\'un palace" style="object-position:top" /></div>';
   html += '<div class="sheet-body">';
-  html += '<div class="cat-tag">La réception — Grand Hall</div>';
   html += '<h3 id="guide-title">Bonjour, et bienvenue chez Teranga Prestige</h3>';
-  html += '<p class="desc">Je suis votre concierge : l\'accueil à l\'aéroport, le chauffeur de maître, la réception et toutes les attentions de votre séjour, c\'est moi. Dites-moi ce que vous cherchez — je vous emmène au bon salon de la boutique.</p>';
-  html += '<div class="opt-block"><h4>En quoi puis-je vous aider ?</h4><div class="need-grid">';
+  html += '<div class="opt-block" style="margin-top:.4rem"><div class="need-grid">';
   GUIDE_NEEDS.forEach(function(n, i){
     html += '<button type="button" class="need-chip" data-need="' + i + '"><b>' + esc(n.label) + '</b><span>' + esc(n.sub) + '</span></button>';
   });
   html += '</div></div>';
-  html += '<div class="opt-block guide-search"><h4>Ou cherchez directement</h4>' +
+  html += '<div class="opt-block guide-search">' +
     '<input type="search" id="g-search" placeholder="Un mot : yacht, Gorée, spa, mariage, chauffeur…" aria-label="Rechercher une prestation" />' +
     '<div class="guide-results" id="g-results"></div></div>';
-  html += '<p class="clause">Une demande urgente, une arrivée aujourd\'hui même ? Le bouton ci-dessous vous met en relation directe avec la conciergerie, 24 h/24 et 7 j/7.</p>';
   html += '</div>';
   document.getElementById("guide-scroll").innerHTML = html;
   document.getElementById("guide-scroll").scrollTop = 0;
   document.getElementById("guide-actions").innerHTML =
-    '<a class="btn btn-gold" style="flex:1" target="_blank" rel="noopener" href="' + WHATSAPP_BOB + '?text=' + encodeURIComponent("Bonjour, je visite la boutique virtuelle Teranga Prestige et j'aimerais un renseignement.") + '">Parler avec lui — WhatsApp 24/7</a>' +
-    '<button type="button" class="btn btn-ghost" id="g-quote">Composer un devis</button>';
+    '<a class="btn btn-gold" style="flex:1" target="_blank" rel="noopener" href="' + WHATSAPP_BOB + '?text=' + encodeURIComponent("Bonjour, je visite la boutique virtuelle Teranga Prestige et j'aimerais un renseignement.") + '">Parler avec lui</a>' +
+    '<button type="button" class="btn btn-ghost" id="g-quote">Demander un devis</button>';
   document.querySelectorAll("#guide-scroll [data-need]").forEach(function(b){
     b.addEventListener("click", function(){ guideToSalon(GUIDE_NEEDS[+b.getAttribute("data-need")].salon); });
   });
@@ -2259,7 +2350,7 @@ function openGuide(){
     EXCURSIONS.forEach(function(x){ if (x.name.toLowerCase().indexOf(q) >= 0 || x.desc.toLowerCase().indexOf(q) >= 0) hits.push({ kind:"exc", ref:x }); });
     FORMULES.forEach(function(f){ if (f.name.toLowerCase().indexOf(q) >= 0) hits.push({ kind:"form", ref:f }); });
     if (!hits.length){
-      gResults.innerHTML = '<p class="clause" style="margin:.2rem 0 0">Rien ne correspond à « ' + esc(gInput.value.trim()) + ' » — essayez un besoin ci-dessus, ou parlez-moi directement sur WhatsApp.</p>';
+      gResults.innerHTML = '<p class="clause" style="margin:.2rem 0 0">Aucun résultat pour « ' + esc(gInput.value.trim()) + ' ».</p>';
       return;
     }
     gResults.innerHTML = "";
@@ -2329,38 +2420,10 @@ var catalogueEl = document.getElementById("catalogue");
    édition pour que le catalogue reflète le contenu à jour. */
 function buildCatalogue(){
   var html = "";
-  /* ---- La Maison : présentation niveau palace ---- */
-  html += '<div class="palace-hero"><img src="f-1abee291adcd.jpg" alt="Piscine d\'un palace de la Corniche face à l\'océan, Dakar" />' +
-    '<div class="ph-body"><div class="cat-tag">Conciergerie privée — Dakar · Sénégal</div>' +
-    '<h2>Une maison au niveau des palaces de Dakar</h2>' +
-    '<p>Teranga Prestige orchestre votre séjour comme le concierge d\'un grand hôtel : accueil à l\'aéroport, chauffeur, tables difficiles, excursions privées et imprévus réglés avant même que vous les remarquiez. Une seule adresse, un seul interlocuteur, du premier message au retour à l\'aéroport.</p></div></div>';
-  html += '<div class="stat-band">' +
-    '<div class="stat"><b>' + SERVICES.length + '</b><span>Prestations de conciergerie</span></div>' +
-    '<div class="stat"><b>' + EXCURSIONS.length + '</b><span>Excursions privées</span></div>' +
-    '<div class="stat"><b>' + FORMULES.length + '</b><span>Formules Signature</span></div>' +
-    '<div class="stat"><b>30 min</b><span>Réponse à votre demande, 7j/7 de 7 h à minuit</span></div></div>';
-  html += '<h2>Votre séjour, orchestré de bout en bout</h2><div class="cat-sub">Quatre temps, zéro souci</div><div class="steps">' +
-    '<div class="step"><div class="num">1</div><b>Composez votre séjour</b><p>Baladez-vous dans la boutique, touchez les prestations qui vous font envie et ajoutez-les à votre demande.</p></div>' +
-    '<div class="step"><div class="num">2</div><b>Recevez votre devis</b><p>Un devis gratuit et détaillé sous 30 minutes, 7j/7 de 7 h à minuit, heure de Dakar. Sans engagement.</p></div>' +
-    '<div class="step"><div class="num">3</div><b>Confirmez en un message</b><p>Vous validez ce qui vous plaît, on ajuste le reste. Les réservations partent aussitôt chez nos partenaires.</p></div>' +
-    '<div class="step"><div class="num">4</div><b>Vivez, on s\'occupe du reste</b><p>Un concierge dédié suit votre séjour en continu : chauffeurs coordonnés, tables confirmées, imprévus absorbés.</p></div></div>';
-  html += '<h2>Les engagements de la Maison</h2><div class="cat-sub">Ce que les palaces promettent, nous le tenons à taille humaine</div><ul class="engage">' +
-    '<li><b>Devis gratuit, sans engagement</b>Vous ne payez rien pour savoir : chaque demande reçoit un prix clair avant toute confirmation.</li>' +
-    '<li><b>Les prix connus sont affichés</b>Transferts, excursions et formules montrent leur tarif de départ ; le reste est devisé en détail, sans surprise.</li>' +
-    '<li><b>Des partenaires sélectionnés sur place</b>Chauffeurs, guides, chefs, bateaux et adresses sont choisis et suivis à Dakar et sur la Petite Côte.</li>' +
-    '<li><b>Un seul interlocuteur, 7j/7</b>Le même concierge suit votre dossier de la demande au retour — joignable en continu le jour de votre arrivée.</li></ul>';
-  html += '<div class="reception-band"><img src="f-9e684b0097c6.jpg" alt="Votre concierge Teranga Prestige, en costume, dans le hall d\'un palace" loading="lazy" style="object-position:top" />' +
-    '<div class="rb"><div class="cat-tag">La réception — conciergerie 24/7</div>' +
-    '<h2>Votre concierge vous accueille</h2>' +
-    '<p>Accueil à l\'aéroport, chauffeur de maître, réception et conciergerie : un seul homme orchestre votre séjour. Dites-lui ce que vous cherchez, il vous guide dans la boutique — ou parlez-lui directement, 24 h/24 et 7 j/7.</p>' +
-    '<div class="contact-actions">' +
-    '<button type="button" class="btn btn-gold" id="band-guide">Être guidé par le concierge</button>' +
-    '<a class="btn btn-ghost" href="' + WHATSAPP_BOB + '" target="_blank" rel="noopener">Parler avec lui — WhatsApp</a>' +
-    '</div></div></div>';
   html += '<div class="search-row"><input type="search" id="cat-search" placeholder="Rechercher une prestation… (chauffeur, yacht, Gorée, spa…)" aria-label="Rechercher une prestation" /></div>' +
     '<p class="no-result" id="cat-noresult">Aucune prestation ne correspond à cette recherche — essayez « transfert », « excursion » ou composez votre demande libre dans le devis.</p>';
   ["aeroport","excursions","hotels","restos","guides","diaspora","mer","nautique","bienetre","tresses","barbershop","massage","ongles","boulangerie","evenements"].forEach(function(cid){
-    html += '<section class="cat-group"><h2>' + esc(catName(cid)) + '</h2><div class="cat-sub">Salon de la boutique virtuelle</div><div class="cards">';
+    html += '<section class="cat-group"><h2>' + esc(catName(cid)) + '</h2><div class="cards">';
     if (cid === "excursions"){
       EXCURSIONS.forEach(function(x){
         html += '<button type="button" class="card" data-exc-card="' + esc(x.name) + '"><img src="' + x.img + '" alt="' + esc(x.name) + '" loading="lazy" /><span class="cb"><b>' + esc(x.name) + '</b><span class="pr">' + esc(x.dur) + ' · ' + esc(x.price) + '</span></span></button>';
@@ -2372,48 +2435,25 @@ function buildCatalogue(){
     }
     html += '</div></section>';
   });
-  html += '<section class="cat-group"><h2>Formules Signature</h2><div class="cat-sub">Tout compris, un seul interlocuteur</div><div class="cards">';
+  html += '<section class="cat-group"><h2>Formules Signature</h2><div class="cards">';
   FORMULES.forEach(function(f){
     html += '<button type="button" class="card" data-form-card="' + esc(f.name) + '"><img src="' + f.img + '" alt="' + esc(f.name) + '" loading="lazy" /><span class="cb"><b>' + esc(f.name) + '</b><span class="pr">' + esc(f.price) + ' · ' + esc(f.per) + '</span></span></button>';
   });
   html += '</div></section>';
   /* ---- Les adresses palace de Dakar ---- */
-  html += '<h2>Les adresses palace de Dakar</h2><div class="cat-sub">Les grandes maisons que votre concierge réserve pour vous</div><div class="palace-cards">';
+  html += '<h2>Les adresses palace de Dakar</h2><div class="palace-cards">';
   PALACES.forEach(function(p){
     html += '<article class="palace-card"><img src="' + p.img + '" alt="' + esc(p.alt) + '" loading="lazy" /><div class="pb">' +
       '<span class="quartier">' + esc(p.quartier) + '</span><b>' + esc(p.name) + '</b><p>' + esc(p.desc) + '</p>' +
       '<button type="button" class="btn btn-ghost" data-palace="' + esc(p.name) + '">Réserver via la conciergerie</button></div></article>';
   });
   html += '</div>';
-  /* ---- Questions fréquentes ---- */
-  var FAQ = [
-    ["Comment demander un devis ?","Touchez une prestation dans la boutique ou le catalogue, ajoutez-la à votre demande, puis envoyez le formulaire. Votre concierge répond sous 30 minutes, 7j/7 de 7 h à minuit (heure de Dakar) — en continu le jour de votre arrivée."],
-    ["Le devis est-il vraiment gratuit ?","Oui, gratuit et sans engagement. Aucun paiement n'est demandé pour recevoir votre devis détaillé."],
-    ["Quels sont les prix ?","Les tarifs connus sont affichés : transferts aéroport dès 15 000 FCFA selon la destination et le véhicule, excursions privées dès 35 000 FCFA, formules dès 49 000 FCFA. Les prestations sur mesure sont devisées en détail avant toute confirmation."],
-    ["Quelles zones couvrez-vous ?","Dakar et ses quartiers, l'aéroport AIBD, la Petite Côte (Saly, Mbour), le Lac Rose, Thiès, Saint-Louis et le Sine Saloum — et plus loin sur demande, via nos excursions et mises à disposition."],
-    ["Pouvez-vous tout préparer avant notre arrivée ?","C'est notre spécialité : accueil VIP à l'aéroport, transfert, logement, carte SIM, premières courses et programme du séjour — la formule Arrivée Sérénité a été pensée pour cela, et le salon Diaspora pour les retours au pays."],
-    ["Qui réalise les prestations ?","Des partenaires locaux sélectionnés au Sénégal — chauffeurs, guides, chefs, équipages et adresses que nous suivons. Teranga Prestige agit comme intermédiaire de mise en relation et coordonne l'ensemble pour vous."],
-    ["Et si nos plans changent sur place ?","Écrivez à votre concierge : chauffeur décalé, table déplacée, excursion ajoutée — tant que c'est faisable avec nos partenaires, on réorchestre. C'est exactement pour cela qu'un humain suit votre séjour."]
-  ];
-  html += '<h2>Questions fréquentes</h2><div class="cat-sub">Avant de nous écrire</div><div class="faq">';
-  FAQ.forEach(function(q){
-    html += '<details><summary>' + esc(q[0]) + '</summary><p>' + esc(q[1]) + '</p></details>';
-  });
-  html += '</div>';
-  /* ---- Contact direct ---- */
-  html += '<div class="contact-band"><div class="cat-tag">Conciergerie 24/7</div><h2>Une envie, un imprévu, une urgence de séjour ?</h2>' +
-    '<p>Le desk Teranga Prestige répond 7j/7. Pour une arrivée le jour même ou une demande pressée, le message direct est le plus rapide.</p>' +
-    '<div class="contact-actions">' +
-    '<a class="btn btn-gold" href="https://wa.me/33612159571" target="_blank" rel="noopener">Écrire à la conciergerie</a>' +
-    '<button type="button" class="btn btn-ghost" id="contact-quote">Composer ma demande de devis</button>' +
-    '</div></div>';
   /* ---- Pied de page ---- */
   html += '<footer class="site-foot"><div class="socials">' +
     '<a class="hud-btn" href="https://www.instagram.com/terangaprestigeconciergerie/" target="_blank" rel="noopener">Instagram — @terangaprestigeconciergerie</a>' +
     '<a class="hud-btn" href="https://www.facebook.com/TerangaPrestigeConciergerie/" target="_blank" rel="noopener">Facebook — Teranga Prestige Conciergerie de Luxe</a>' +
     '<a class="hud-btn" href="https://www.youtube.com/@LosSantosVI6FR" target="_blank" rel="noopener">YouTube — Los Santos GTA6</a>' +
     '</div>' +
-    '<p>Teranga Prestige — Conciergerie privée · Dakar, Sénégal. Teranga Prestige agit comme intermédiaire de mise en relation entre ses clients et des partenaires locaux sélectionnés au Sénégal ; les prestations sont réalisées par ces partenaires. Tarifs affichés en francs CFA (FCFA), indicatifs pour les transferts et excursions, confirmés dans un devis gratuit et sans engagement.</p>' +
     '<p>Le hall de la boutique est un lieu réel, de plain-pied, visité en photographie panoramique 360° : la salle de bal du palais municipal de Wiesbaden. Photographie © Martin Kraft, Wikimedia Commons, licence CC BY-SA 3.0.</p></footer>';
   catalogueEl.innerHTML = html;
   catalogueEl.querySelectorAll("[data-svc]").forEach(function(b){
@@ -2511,34 +2551,33 @@ function openWorld(salonIdx){
   var html = "";
   if (!cat || salonIdx === 0){
     html += '<div class="world-hero"><img src="f-4dfef172f1cb.jpg" alt="Le hall d\'un palace de Dakar" /><span class="w-badge">Le Grand Hall</span></div>';
-    html += '<div class="world-body"><div class="cat-tag">Boutique virtuelle — tous les univers</div>' +
+    html += '<div class="world-body">' +
       '<h3>Seize univers à découvrir</h3>' +
-      '<p class="desc">Chaque univers s\u2019ouvre comme une page du site : sa présentation, ses prestations en photos avec leurs descriptions et leurs prix. Touchez un univers pour entrer, puis une prestation pour sa fiche complète — options, suppléments et devis, comme sur le site Teranga Prestige.</p>' +
-      '<div class="world-trust"><span>Devis gratuit</span><span>Réponse sous 30 min</span><span>Concierge 7j/7</span></div><div class="world-grid">';
+      '<div class="world-grid">';
     CATS.slice(1).forEach(function(c, i){
       var items = worldItems(i + 1);
       var img = items.length ? items[0].ref.img : "f-248643b93997.webp";
-      html += '<button type="button" class="world-card" data-world="' + (i + 1) + '"><img src="' + img + '" alt="" loading="lazy" /><span class="cb"><b>' + esc(c.name) + '</b><span class="wd">' + esc(WORLD_INTROS[c.id] || "") + '</span><span class="pr">' + esc(c.count) + '</span><span class="wgo">Entrer dans l\u2019univers →</span></span></button>';
+      html += '<button type="button" class="world-card" data-world="' + (i + 1) + '"><img src="' + img + '" alt="" loading="lazy" /><span class="cb"><b>' + esc(c.name) + '</b><span class="wd">' + esc(WORLD_INTROS[c.id] || "") + '</span><span class="pr">' + esc(c.count) + '</span></span></button>';
     });
     html += '</div>' +
-      '<div class="world-promo"><b>Vous savez déjà ce qu\u2019il vous faut ?</b><p>Composez directement votre demande : votre concierge vous répond sous 30 minutes, 7j/7 de 7 h à minuit (heure de Dakar), avec un devis gratuit et sans engagement.</p><button type="button" class="btn btn-gold" data-wpromo="0">Composer ma demande de devis</button></div></div>';
+      '</div>';
     acts.innerHTML = '<button type="button" class="btn btn-gold" style="flex:1" id="w-close">Retourner à la visite</button>';
   } else {
     var items = worldItems(salonIdx);
     var hero = items.length ? items[0].ref : null;
     html += '<div class="world-hero"><img src="' + (hero ? hero.img : "f-248643b93997.webp") + '" alt="' + esc(hero ? (hero.alt || hero.name) : cat.name) + '" /><span class="w-badge">' + esc(cat.count) + '</span></div>';
-    html += '<div class="world-body"><div class="cat-tag">Univers Teranga Prestige — ' + esc(cat.count) + '</div>' +
+    html += '<div class="world-body">' +
       '<h3>' + esc(cat.name) + '</h3>' +
       '<p class="desc">' + esc(WORLD_INTROS[cat.id] || "") + '</p>' +
-      '<div class="world-trust"><span>Devis gratuit</span><span>Réponse sous 30 min</span><span>Concierge 7j/7</span></div><div class="world-grid">';
+      '<div class="world-grid">';
     items.forEach(function(it, i){
       var r = it.ref;
       var sub = it.kind === "exc" ? (r.dur + " · " + r.price) : (it.kind === "form" ? (r.price + " · " + r.per) : (it.kind === "palace" ? (r.quartier + " · Sur devis") : r.price));
       var wd = it.kind === "form" ? (r.per + " — " + r.includes.join(" · ")) : r.desc;
-      html += '<button type="button" class="world-card" data-witem="' + i + '"><img src="' + r.img + '" alt="' + esc(r.alt || r.name) + '" loading="lazy" /><span class="cb"><b>' + esc(r.name) + '</b><span class="wd">' + esc(wd) + '</span><span class="pr">' + esc(sub) + '</span><span class="wgo">Voir la fiche complète →</span></span></button>';
+      html += '<button type="button" class="world-card" data-witem="' + i + '"><img src="' + r.img + '" alt="' + esc(r.alt || r.name) + '" loading="lazy" /><span class="cb"><b>' + esc(r.name) + '</b><span class="wd">' + esc(wd) + '</span><span class="pr">' + esc(sub) + '</span></span></button>';
     });
     html += '</div>' +
-      '<div class="world-promo"><b>Un projet, une date, une envie ?</b><p>Votre concierge compose votre devis gratuit sous 30 minutes — prestations, options et suppléments de cet univers, sans engagement. Vous validez, la Maison orchestre tout.</p><button type="button" class="btn btn-gold" data-wpromo="' + salonIdx + '">Demander mon devis gratuit</button></div></div>';
+      '</div>';
     acts.innerHTML =
       '<button type="button" class="btn btn-ghost" id="w-close">Retourner à la visite</button>' +
       '<button type="button" class="btn btn-gold" id="w-quote">Demander un devis</button>';
@@ -2803,9 +2842,7 @@ CATS.forEach(function(cat, idx){
     var head = document.createElement("div");
     head.className = "room-head";
     head.innerHTML =
-      '<div class="cat-tag">Salon — ' + esc(cat.count) + '</div>' +
       '<h2>' + esc(cat.name) + '</h2>' +
-      '<p>' + esc(WORLD_INTROS[cat.id] || "") + '</p>' +
       '<button type="button" class="btn btn-gold room-enter" data-enter="' + idx + '">Entrer dans l\u2019univers</button>';
     inner.appendChild(head);
   } else {
@@ -2815,14 +2852,7 @@ CATS.forEach(function(cat, idx){
     var hero = document.createElement("div");
     hero.className = "hall-hero";
     hero.innerHTML =
-      '<div class="cat-tag">Conciergerie privée — Dakar · Sénégal</div>' +
-      '<h2>Le Sénégal, orchestré comme un palace.</h2>' +
-      '<p>Accueil VIP à l\u2019aéroport, chauffeur privé, palaces, excursions et événements : touchez un univers au sol — sa page s\u2019ouvre avec photos, descriptions et prix, puis la fiche de chaque prestation, ses options et votre devis gratuit.</p>' +
-      '<div class="hall-cta">' +
-        '<button type="button" class="btn btn-gold" data-hall-quote>Composer ma demande</button>' +
-        '<button type="button" class="btn btn-ghost" data-hall-formules>Formules Signature</button>' +
-      '</div>' +
-      '<div class="hall-badges"><span>Devis gratuit</span><span>Réponse sous 30 min</span><span>Concierge 7j/7</span><span>Sans engagement</span></div>';
+      '<h2>Le Sénégal, orchestré comme un palace.</h2>';
     inner.appendChild(hero);
   }
   var floor = document.createElement("div");
@@ -3046,7 +3076,7 @@ function onSalonChanged(idx){
     if (!introEl.hidden || openStack.length || window.__tpDialogueOpen) return;
     if (idx === 0){
       if (window.__tpBubblePropose)
-        window.__tpBubblePropose("Bienvenue au Grand Hall — touchez : je vous présente tous mes services.", ALL_SERVICES_ITEM, 4000);
+        window.__tpBubblePropose("Bienvenue au Grand Hall — je vous présente mes services.", ALL_SERVICES_ITEM, 4000);
       return;
     }
     var items = roomItems(idx);
@@ -3248,7 +3278,7 @@ var greetWatch = setInterval(function(){
   greetedOnce = true;
   clearInterval(greetWatch);
   conciergeBow();
-  if (window.__tpBubblePropose) window.__tpBubblePropose("Bonjour, et bienvenue chez Teranga Prestige — je suis votre concierge. Touchez : je vous présente tous mes services.", ALL_SERVICES_ITEM, 4000);
+  if (window.__tpBubblePropose) window.__tpBubblePropose("Bonjour, et bienvenue chez Teranga Prestige — je vous présente mes services.", ALL_SERVICES_ITEM, 4000);
 }, 700);
 refreshNav();
 </script>
@@ -3741,6 +3771,327 @@ document.querySelectorAll("#bo-tabs .bo-tab").forEach(function(b){
     renderBoTab();
   });
 });
+</script>
+<script>
+"use strict";
+/* ================= CONVERSION AUTONOME (v41) =================
+   Une seule couche, branchée sur les données réelles de la boutique
+   (CATS, SERVICES, EXCURSIONS, FORMULES, PALACES) : si le back office
+   renomme, ajoute ou retire une prestation, les suggestions, le
+   parcours et les totaux suivent tout seuls. Aucun stockage : tout
+   vit en mémoire, le temps de la visite.
+
+   Trois gestes, et c'est tout :
+   1. la barre d'action — composer un séjour, ou envoyer sa demande ;
+   2. le parcours « Composer mon séjour » — deux questions tactiles,
+      une sélection composée, prête à partir ;
+   3. le concierge — une suggestion d'association par fiche, et une
+      relance douce quand la visite s'endort. */
+
+/* ---------- Outils données ---------- */
+function tpPriceNum(str){
+  if (!str) return 0;
+  var m = String(str).replace(/[\s\u202f]/g, "").match(/(\d{3,})/);
+  return m ? parseInt(m[1], 10) : 0;
+}
+function tpFind(kind, name){
+  var list = kind === "svc" ? SERVICES : kind === "exc" ? EXCURSIONS : kind === "form" ? FORMULES : PALACES;
+  for (var i = 0; i < list.length; i++) if (list[i].name === name) return list[i];
+  return null;
+}
+function tpItemOf(kind, ref){
+  if (!ref) return null;
+  var cat = kind === "svc" ? ref.cat : kind === "exc" ? "excursions" : kind === "form" ? "formules" : "hotels";
+  return { kind:kind, ref:ref, name:ref.name, cat:cat, price:ref.price || "Sur devis" };
+}
+function tpSelCount(){ return Object.keys(selection).length; }
+function tpSelTotal(){
+  var total = 0;
+  Object.keys(selection).forEach(function(k){
+    var parts = k.split(":");
+    var ref = tpFind(parts[0], parts.slice(1).join(":"));
+    if (ref) total += tpPriceNum(ref.price);
+  });
+  return total;
+}
+function tpOpenFullQuote(){
+  window.__tpActiveCat = "accueil"; /* relecture complète de la demande, toutes catégories */
+  openQuote();
+}
+
+/* ---------- 1. La barre d'action ---------- */
+var cbarEl = document.getElementById("cbar");
+var cbarTxt = document.getElementById("cbar-txt");
+var cbarBtn = document.getElementById("cbar-btn");
+var cbarKey = "";
+var cbarLastCount = -1;
+function tpUiBusy(){
+  var intro = document.getElementById("intro");
+  if (intro && !intro.hidden) return true;
+  if (typeof openStack !== "undefined" && openStack.length) return true;
+  if (window.__tpDialogueOpen) return true;
+  var cat = document.getElementById("catalogue");
+  if (cat && cat.classList.contains("on")) return true;
+  var bo = document.getElementById("backoffice");
+  if (bo && !bo.hidden) return true;
+  return false;
+}
+function tpCbarSync(){
+  var busy = tpUiBusy();
+  var n = tpSelCount();
+  var key = (busy ? "busy" : n > 0 ? "send" : "compose") + "|" + n + "|" + tpSelTotal();
+  if (key === cbarKey) return;
+  cbarKey = key;
+  if (busy){ cbarEl.classList.remove("on"); cbarEl.setAttribute("aria-hidden", "true"); return; }
+  if (n > 0){
+    var tot = tpSelTotal();
+    cbarTxt.innerHTML = '<span class="cnt">' + n + '</span><b>Ma demande</b> · ' + n + (n > 1 ? " prestations" : " prestation") +
+      (tot > 0 ? ' · <span class="tot">dès ' + fmt(tot) + '</span>' : "");
+    cbarBtn.textContent = "Envoyer";
+  } else {
+    cbarTxt.innerHTML = "<b>Composer mon séjour</b> · le concierge s'en occupe";
+    cbarBtn.textContent = "Composer";
+  }
+  cbarEl.classList.add("on");
+  cbarEl.setAttribute("aria-hidden", "false");
+  if (cbarLastCount >= 0 && n !== cbarLastCount){
+    cbarEl.classList.remove("pop"); void cbarEl.offsetWidth; cbarEl.classList.add("pop");
+  }
+  cbarLastCount = n;
+}
+cbarBtn.addEventListener("click", function(){
+  if (tpSelCount() > 0) tpOpenFullQuote();
+  else tpOpenTrip();
+});
+cbarTxt.addEventListener("click", function(){
+  if (tpSelCount() > 0) tpOpenFullQuote();
+  else tpOpenTrip();
+});
+setInterval(tpCbarSync, 450);
+
+/* ---------- 2. Le parcours « Composer mon séjour » ---------- */
+var TP_MOODS = [
+  { id:"decouverte", label:"Découverte", sub:"Gorée, le Lac Rose, les incontournables" },
+  { id:"detente",    label:"Plage & détente", sub:"Saly, la mer, le spa, le temps pour soi" },
+  { id:"fete",       label:"Une célébration", sub:"Anniversaire, mariage, soirée privée" },
+  { id:"retour",     label:"Retour au pays", sub:"La diaspora, les biens, les démarches" },
+  { id:"affaires",   label:"Affaires", sub:"Chauffeur, rendez-vous, zéro perte de temps" }
+];
+var TP_DAYS = [
+  { id:"court",   label:"2 – 3 jours", sub:"L'essentiel, sans courir" },
+  { id:"semaine", label:"4 – 7 jours", sub:"Le séjour complet" },
+  { id:"long",    label:"8 jours et +", sub:"Le grand tour, en profondeur" }
+];
+/* Les recettes du concierge : pour chaque envie et chaque durée, la
+   sélection qu'il composerait lui-même — uniquement des prestations
+   réelles du catalogue, retrouvées par leur nom au moment de l'affichage. */
+var TP_RECIPES = {
+  decouverte: {
+    court:   [["form","Dakar Découverte — 3 jours"], ["svc","Restaurant & table difficile"]],
+    semaine: [["form","Grand Tour — 7 jours"], ["svc","Chef privé à domicile"]],
+    long:    [["form","Grand Tour — 7 jours"], ["svc","Guide privé & city tour"], ["exc","Sine Saloum, le delta secret"]]
+  },
+  detente: {
+    court:   [["form","Arrivée Sérénité"], ["svc","Massage relaxant"], ["exc","Lac Rose & dunes de l'océan"]],
+    semaine: [["form","Arrivée Sérénité"], ["svc","Yacht & sortie en mer privée"], ["svc","Massage en duo"], ["svc","Petit-déjeuner livré"]],
+    long:    [["form","Arrivée Sérénité"], ["exc","Sine Saloum, le delta secret"], ["svc","Yacht & sortie en mer privée"], ["svc","Massage relaxant"]]
+  },
+  fete: {
+    court:   [["svc","Anniversaire privé"], ["svc","Chef privé à domicile"], ["svc","Soirée privée, DJ & musiciens"]],
+    semaine: [["svc","Anniversaire privé"], ["svc","Traiteur & dîner privé"], ["svc","Maquillage & mise en beauté"], ["svc","Soirée privée, DJ & musiciens"]],
+    long:    [["svc","Mariage au Sénégal"], ["svc","Chef privé à domicile"], ["svc","Soirée privée, DJ & musiciens"]]
+  },
+  retour: {
+    court:   [["svc","Accueil VIP à l'aéroport AIBD"], ["svc","Préparation du retour au pays"]],
+    semaine: [["svc","Préparation du retour au pays"], ["svc","Gestion de biens à distance"], ["svc","Assistance administrative & démarches"]],
+    long:    [["svc","Préparation du retour au pays"], ["svc","Gestion de biens à distance"], ["svc","Villa privée avec personnel"], ["svc","Chauffeur privé à la journée"]]
+  },
+  affaires: {
+    court:   [["svc","Transfert aéroport premium"], ["svc","Chauffeur privé à la journée"]],
+    semaine: [["svc","Transfert aéroport premium"], ["svc","Mise à disposition longue durée"], ["svc","Interprète & accompagnement"]],
+    long:    [["svc","Mise à disposition longue durée"], ["svc","Interprète & accompagnement"], ["svc","Hôtels & résidences"]]
+  }
+};
+var tripState = { mood:null, days:null };
+function tpTripHead(step){
+  return '<div class="q-head"><span class="cat-tag">Teranga Prestige — le concierge compose</span>' +
+    '<h3>Votre séjour, en deux touchers</h3>' +
+    '<div class="trip-steps"><i class="' + (step >= 1 ? "on" : "") + '"></i><i class="' + (step >= 2 ? "on" : "") + '"></i><i class="' + (step >= 3 ? "on" : "") + '"></i></div></div>' +
+    '<div class="sheet-body" style="padding-top:.1rem">';
+}
+function tpRenderTrip(){
+  var scroll = document.getElementById("trip-scroll");
+  var acts = document.getElementById("trip-actions");
+  var html = "";
+  if (!tripState.mood){
+    html += tpTripHead(1);
+    html += '<p class="trip-q">Vous venez pour…</p><div class="trip-grid">';
+    TP_MOODS.forEach(function(m){
+      html += '<button type="button" class="trip-chip" data-mood="' + m.id + '"><b>' + esc(m.label) + '</b><span>' + esc(m.sub) + '</span></button>';
+    });
+    html += '</div></div>';
+    scroll.innerHTML = html;
+    acts.innerHTML = '<button type="button" class="btn btn-ghost" style="flex:1" id="trip-later">Plus tard</button>';
+    scroll.querySelectorAll("[data-mood]").forEach(function(b){
+      b.addEventListener("click", function(){ tripState.mood = b.getAttribute("data-mood"); tpRenderTrip(); });
+    });
+  } else if (!tripState.days){
+    html += tpTripHead(2);
+    html += '<p class="trip-q">Combien de temps ?</p><div class="trip-grid">';
+    TP_DAYS.forEach(function(d){
+      html += '<button type="button" class="trip-chip" data-days="' + d.id + '"><b>' + esc(d.label) + '</b><span>' + esc(d.sub) + '</span></button>';
+    });
+    html += '</div></div>';
+    scroll.innerHTML = html;
+    acts.innerHTML = '<button type="button" class="btn btn-ghost" style="flex:1" id="trip-back">Retour</button>';
+    scroll.querySelectorAll("[data-days]").forEach(function(b){
+      b.addEventListener("click", function(){ tripState.days = b.getAttribute("data-days"); tpRenderTrip(); });
+    });
+    document.getElementById("trip-back").addEventListener("click", function(){ tripState.mood = null; tpRenderTrip(); });
+  } else {
+    var recipe = (TP_RECIPES[tripState.mood] || {})[tripState.days] || [];
+    var items = [];
+    recipe.forEach(function(r){
+      var ref = tpFind(r[0], r[1]);
+      var it = tpItemOf(r[0], ref);
+      if (it) items.push(it);
+    });
+    var moodLabel = (TP_MOODS.filter(function(m){ return m.id === tripState.mood; })[0] || {}).label || "";
+    var daysLabel = (TP_DAYS.filter(function(d){ return d.id === tripState.days; })[0] || {}).label || "";
+    html += tpTripHead(3);
+    html += '<p class="trip-q">Voici ce que je vous compose — ' + esc(moodLabel.toLowerCase()) + ', ' + esc(daysLabel.toLowerCase()) + '</p>';
+    html += '<div class="opt-list">';
+    var total = 0;
+    items.forEach(function(it, i){
+      total += tpPriceNum(it.price);
+      html += '<label class="opt-item"><input type="checkbox" data-trip="' + i + '" checked />' +
+        '<span class="t"><b>' + esc(it.name) + '</b><span>' + esc(catName(it.cat) || "Formules Signature") + '</span></span>' +
+        '<span class="pr">' + esc(it.price) + '</span></label>';
+    });
+    html += '</div>';
+    if (total > 0) html += '<div class="trip-total"><span class="amount">dès ' + fmt(total) + '</span><span class="meta">Estimation de départ, sur les prestations affichées — le devis exact suit, gratuit et sans engagement.</span></div>';
+    html += '</div>';
+    scroll.innerHTML = html;
+    acts.innerHTML =
+      '<button type="button" class="btn btn-ghost" id="trip-restart">Recommencer</button>' +
+      '<button type="button" class="btn btn-gold" id="trip-send" style="flex:1">Envoyer ma demande</button>';
+    document.getElementById("trip-restart").addEventListener("click", function(){ tripState = { mood:null, days:null }; tpRenderTrip(); });
+    document.getElementById("trip-send").addEventListener("click", function(){
+      var added = 0;
+      scroll.querySelectorAll("[data-trip]").forEach(function(cb){
+        if (!cb.checked) return;
+        var it = items[+cb.getAttribute("data-trip")];
+        if (it){ selToggle(it.kind, it.name, it.cat, true); added++; }
+      });
+      if (!added){ toast("Cochez au moins une prestation"); return; }
+      updateDemandeCount();
+      closeSheet("trip-sheet");
+      setTimeout(tpOpenFullQuote, 330);
+    });
+  }
+  scroll.scrollTop = 0;
+  var later = document.getElementById("trip-later");
+  if (later) later.addEventListener("click", function(){ closeTopSheet(false); });
+}
+function tpOpenTrip(){
+  tripState = { mood:null, days:null };
+  tpRenderTrip();
+  openSheet("trip-sheet");
+}
+
+/* ---------- 3a. Suggestion d'association dans les fiches ---------- */
+var TP_PAIR_CAT = {
+  aeroport:"excursions", excursions:"restos", hotels:"aeroport", restos:"evenements",
+  guides:"excursions", diaspora:"aeroport", mer:"restos", nautique:"massage",
+  bienetre:"massage", tresses:"ongles", barbershop:"massage", massage:"ongles",
+  ongles:"tresses", boulangerie:"hotels", evenements:"restos", formules:"aeroport"
+};
+var tpPairItem = null;
+function pairHTML(cat, currentName){
+  tpPairItem = null;
+  var tc = TP_PAIR_CAT[cat];
+  if (!tc) return "";
+  var pool = tc === "excursions"
+    ? EXCURSIONS.map(function(x){ return tpItemOf("exc", x); })
+    : SERVICES.filter(function(s){ return s.cat === tc; }).map(function(s){ return tpItemOf("svc", s); });
+  for (var i = 0; i < pool.length; i++){
+    if (pool[i].name !== currentName && !selHas(pool[i].kind, pool[i].name)){ tpPairItem = pool[i]; break; }
+  }
+  if (!tpPairItem) return "";
+  return '<div class="pair" role="button" tabindex="0" id="pair-go" aria-label="À associer : ' + esc(tpPairItem.name) + '">' +
+    '<span class="pair-k">À associer</span>' +
+    '<span class="pair-b"><b>' + esc(tpPairItem.name) + '</b><span>' + esc(tpPairItem.price) + '</span></span>' +
+    '<span class="pair-go">→</span></div>';
+}
+function wirePair(){
+  var el = document.getElementById("pair-go");
+  if (!el || !tpPairItem) return;
+  var go = function(){
+    var it = tpPairItem;
+    if (!it) return;
+    if (window.__tpConciergeReact) window.__tpConciergeReact("escort");
+    enterItem(it);
+  };
+  el.addEventListener("click", go);
+  el.addEventListener("keydown", function(e){ if (e.key === "Enter" || e.key === " "){ e.preventDefault(); go(); } });
+}
+
+/* ---------- 3b. Relance douce du concierge ---------- */
+/* Les bulles du concierge savent aussi ouvrir le parcours et le
+   devis : on étend le geste d'entrée existant, sans le remplacer. */
+if (window.__tpEnterItem){
+  var tpEnterOrig = window.__tpEnterItem;
+  window.__tpEnterItem = function(item){
+    if (item && item.kind === "trip"){ tpOpenTrip(); return; }
+    if (item && item.kind === "quote"){ tpOpenFullQuote(); return; }
+    tpEnterOrig(item);
+  };
+}
+var tpLastActivity = Date.now();
+["pointerdown", "keydown", "wheel", "touchstart"].forEach(function(ev){
+  window.addEventListener(ev, function(){ tpLastActivity = Date.now(); }, { passive:true });
+});
+var tpScrollEl = document.getElementById("tour");
+if (tpScrollEl) tpScrollEl.addEventListener("scroll", function(){ tpLastActivity = Date.now(); }, { passive:true });
+var tpNudges = 0;
+var tpConverted = false;
+setInterval(function(){
+  if (tpConverted || tpNudges >= 3) return;
+  if (Date.now() - tpLastActivity < 50000) return;
+  if (tpUiBusy()) return;
+  var bubble = document.getElementById("bubble");
+  if (bubble && bubble.classList.contains("on")) return;
+  if (!window.__tpBubblePropose) return;
+  tpNudges++;
+  tpLastActivity = Date.now();
+  if (tpSelCount() > 0){
+    window.__tpBubblePropose("Votre demande est prête — je l'envoie au concierge ?", { kind:"quote", ref:null, name:"Ma demande" }, 6000);
+  } else if (tpNudges === 1 && FORMULES.length){
+    window.__tpBubblePropose("Un séjour qui se prépare tout seul : la formule « " + FORMULES[0].name + " ».", { kind:"form", ref:FORMULES[0], name:FORMULES[0].name }, 6000);
+  } else {
+    window.__tpBubblePropose("Je compose votre séjour en deux touchers — envies, durée, c'est parti.", { kind:"trip", ref:null, name:"Composer mon séjour" }, 6000);
+  }
+}, 5000);
+
+/* Après l'envoi : la confirmation gagne une porte de sortie vivante —
+   les Formules Signature, un toucher, sans repasser par les salons. */
+var tpSentObs = new MutationObserver(function(){
+  var qa = document.getElementById("quote-actions");
+  if (!qa || !document.getElementById("q-back") || document.getElementById("q-formules")) return;
+  tpConverted = true;
+  var b = document.createElement("button");
+  b.type = "button"; b.className = "btn btn-ghost"; b.id = "q-formules";
+  b.textContent = "Découvrir les Formules Signature";
+  b.addEventListener("click", function(){
+    closeSheet("quote-sheet");
+    setTimeout(function(){ portalDive(function(){ openWorld(16); }); }, 330);
+  });
+  qa.appendChild(b);
+  var back = document.getElementById("q-back");
+  if (back) back.style.flex = "1";
+});
+tpSentObs.observe(document.getElementById("quote-actions"), { childList:true });
+tpCbarSync();
 </script>
 </body>
 </html>
