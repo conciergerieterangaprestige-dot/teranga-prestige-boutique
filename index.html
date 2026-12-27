@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr" data-tp-build="2026-12-26-v28-texte-blanc-contour-noir">
+<html lang="fr" data-tp-build="2026-12-27-v29-devis-complet-selection-serree">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -94,7 +94,7 @@
         /* Marge à gauche : le sol démarre APRÈS le concierge (sa largeur =
            hauteur × 619/1967), pour qu'aucune case — ni sa bande
            « prestations » — ne passe jamais dessous lui. */
-        padding:2.4rem 1.1rem calc(5.7rem + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))) calc(var(--conc-h) * .315 + 1.6rem);
+        padding:1.3rem 1.1rem calc(5.7rem + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))) calc(var(--conc-h) * .315 + 1.6rem);
         overflow-x:auto; overflow-y:hidden; scroll-snap-type:x proximity;
         scrollbar-width:none; will-change:transform;
       }
@@ -107,7 +107,7 @@
          Le zoom dynamique est porté par --z (mis à jour au défilement
          horizontal : la case qui approche du centre grandit) et --o. */
       .comptoir{
-        flex:none; scroll-snap-align:center; width:12rem; height:19rem; position:relative;
+        flex:none; scroll-snap-align:center; width:12rem; height:18.2rem; position:relative;
         background:none; border:0; padding:0; color:var(--ink);
         display:flex; flex-direction:column; align-items:center; justify-content:flex-end;
         transform:translateY(calc((1 - var(--z, 1)) * 10px)) scale(var(--z, 1));
@@ -115,21 +115,23 @@
         opacity:var(--o, 1); will-change:transform;
         transition:transform .38s cubic-bezier(.22,.9,.3,1), opacity .3s ease, filter .3s ease;
       }
-      @media (max-width:640px){ .comptoir{ width:9.4rem; height:17.2rem; } .c-name{ font-size:1rem; } }
+      @media (max-width:640px){ .comptoir{ width:9.4rem; height:16.4rem; } .c-name{ font-size:1rem; } }
       /* Le nom, écrit en grand au-dessus du comptoir, bien lisible :
          c'est lui qu'on lit de loin, avant même d'arriver devant.
          RÈGLE ABSOLUE : un titre n'est JAMAIS coupé. La plaque n'a
-         plus de hauteur fixe qui rogne : hauteur minimale généreuse
-         (5,2rem, de quoi loger trois lignes entières avec leurs
-         marges) et hauteur libre — si un nom demande plus de place,
-         la plaque grandit vers le haut au lieu de couper le texte,
-         et aucun overflow ne vient le rogner. La largeur reste
-         strictement celle de la case : le texte s'enroule à
-         l'intérieur, jamais par-dessus la voisine. Un ajustement
-         automatique (fitCNames, relancé une fois la belle typographie
-         chargée) réduit en plus les noms les plus longs pour qu'ils
-         tiennent dans la hauteur minimale. Bordure dorée animée :
-         la lumière fait le tour de la plaque. */
+         pas de hauteur fixe qui rogne : hauteur minimale resserrée
+         (3,6rem, de quoi loger deux lignes entières avec leurs
+         marges — la bande de sélection ne montre plus de grandes
+         plaques noires à moitié vides sous les noms courts) et
+         hauteur libre — si un nom demande plus de place, la plaque
+         grandit vers le haut au lieu de couper le texte, et aucun
+         overflow ne vient le rogner. La largeur reste strictement
+         celle de la case : le texte s'enroule à l'intérieur, jamais
+         par-dessus la voisine. Un ajustement automatique
+         (fitCNames, relancé une fois la belle typographie chargée)
+         réduit en plus les noms les plus longs pour qu'ils
+         tiennent au plus juste. Bordure dorée animée : la lumière
+         fait le tour de la plaque. */
       .c-name{
         font-family:var(--serif); font-weight:700; font-size:1.1rem; line-height:1.14;
         text-align:center; color:var(--champagne);
@@ -137,7 +139,7 @@
         background:linear-gradient(rgba(6,6,9,.94), rgba(6,6,9,.94)) padding-box,
           conic-gradient(from var(--tp-angle, 0deg), #8a6a2f 0%, var(--gold) 24%, var(--gold2) 42%, #fff8dc 50%, var(--gold2) 58%, var(--gold) 76%, #8a6a2f 100%) border-box;
         padding:.42rem .5rem; margin-bottom:.6rem;
-        width:100%; max-width:100%; min-height:5.2rem; flex:none; overflow:visible;
+        width:100%; max-width:100%; min-height:3.6rem; flex:none; overflow:visible;
         overflow-wrap:break-word;
         display:flex; align-items:center; justify-content:center;
         box-shadow:0 8px 22px rgba(0,0,0,.5), 0 0 14px rgba(201,164,92,.20);
@@ -361,7 +363,7 @@
         .sheet-hero img{ height:10.5rem; }
       }
       @media (min-width:481px) and (max-width:1024px){
-        .comptoir{ width:10.8rem; height:18rem; }
+        .comptoir{ width:10.8rem; height:17rem; }
         .room-head{ max-width:38rem; }
       }
       @media (max-height:480px) and (orientation:landscape){
@@ -1566,13 +1568,16 @@ function openQuote(catId){
     '<div class="field full"><label for="q-msg">Vos envies, en quelques mots</label><textarea id="q-msg" rows="3" placeholder="Vol, hôtel, envies particulières…"></textarea></div>' +
     '</div>';
   html += '<div class="err" id="q-err"></div>';
+  html += '<p class="clause">Votre demande part complète — prestations, suppléments et coordonnées — par e-mail ou par WhatsApp : dans les deux cas, c\'est votre concierge qui la reçoit et qui vous répond.</p>';
   html += '<p class="clause">Teranga Prestige agit comme intermédiaire de mise en relation entre ses clients et des partenaires locaux sélectionnés au Sénégal ; les prestations sont réalisées par ces partenaires. Devis gratuit et sans engagement.</p>';
   html += '</div>';
   document.getElementById("quote-scroll").innerHTML = html;
   document.getElementById("quote-scroll").scrollTop = 0;
   var acts = document.getElementById("quote-actions");
-  acts.innerHTML = '<button type="button" class="btn btn-gold" id="q-send" style="flex:1">Envoyer ma demande</button>';
+  acts.innerHTML = '<button type="button" class="btn btn-gold" id="q-send" style="flex:1">Envoyer ma demande</button>' +
+    '<button type="button" class="btn btn-ghost" id="q-wa">Par WhatsApp</button>';
   document.getElementById("q-send").addEventListener("click", sendQuote);
+  document.getElementById("q-wa").addEventListener("click", sendQuoteWhatsApp);
   openSheet("quote-sheet");
 }
 function quoteSelectionFromForm(){
@@ -1634,7 +1639,11 @@ function buildQuoteMessage(picked, f){
   if (f.msg){ lines.push(""); lines.push("Message : " + f.msg); }
   return lines.join("\n");
 }
-function sendQuote(){
+/* Lecture + validation du formulaire de devis, partagée par les deux
+   envois (e-mail et WhatsApp) : mêmes contrôles, même message composé,
+   même sélection synchronisée. Renvoie {f, body} ou null après avoir
+   affiché — et fait défiler jusqu'à — le message d'erreur. */
+function readQuoteForm(){
   var picked = quoteSelectionFromForm();
   var f = {
     name: document.getElementById("q-name").value.trim(),
@@ -1645,25 +1654,56 @@ function sendQuote(){
     msg: document.getElementById("q-msg").value.trim()
   };
   var err = document.getElementById("q-err");
-  if (!picked.length){ err.textContent = "Cochez au moins une prestation pour envoyer votre demande."; err.classList.add("on"); return; }
-  if (!f.name || !f.phone){ err.textContent = "Indiquez votre nom et votre téléphone : c'est là que le concierge vous répond."; err.classList.add("on"); return; }
+  var fail = function(msg){
+    err.textContent = msg;
+    err.classList.add("on");
+    if (err.scrollIntoView) err.scrollIntoView({ block:"center" });
+    return null;
+  };
+  if (!picked.length) return fail("Cochez au moins une prestation pour envoyer votre demande.");
+  if (!f.name || !f.phone) return fail("Indiquez votre nom et votre téléphone : c'est là que le concierge vous répond.");
   err.classList.remove("on");
   syncSelectionFromQuote(picked);
-  var body = buildQuoteMessage(picked, f);
+  return { f:f, body: buildQuoteMessage(picked, f) };
+}
+function showQuoteSent(f, viaWhatsApp){
+  document.getElementById("quote-scroll").innerHTML =
+    '<div class="sent-box"><div class="tick">✓</div><h3>' + (viaWhatsApp ? "Demande prête dans WhatsApp" : "Demande envoyée") + '</h3>' +
+    (viaWhatsApp
+      ? '<p>Merci ' + esc(f.name.split(" ")[0]) + ' — WhatsApp vient de s\'ouvrir avec votre demande complète, déjà écrite. Touchez « Envoyer » dans WhatsApp : votre concierge la reçoit aussitôt et vous répond sous 30 minutes, 7j/7 de 7 h à minuit (heure de Dakar), au ' + esc(f.phone) + '.</p>'
+      : '<p>Merci ' + esc(f.name.split(" ")[0]) + ' — votre concierge Teranga Prestige vous répond sous 30 minutes, 7j/7 de 7 h à minuit (heure de Dakar), au ' + esc(f.phone) + '.</p>') +
+    '<p>Un récapitulatif de votre sélection reste visible dans « Ma demande ».</p></div>';
+  document.getElementById("quote-actions").innerHTML = '<button type="button" class="btn btn-gold" style="flex:1" id="q-back">Retourner à la boutique</button>';
+  document.getElementById("q-back").addEventListener("click", function(){ closeTopSheet(false); });
+}
+/* Envoi par WhatsApp : la demande complète, composée exactement comme
+   l'e-mail, s'ouvre dans le WhatsApp du visiteur, adressée à la
+   conciergerie 24/7 de la Maison — le canal qui aboutit à coup sûr,
+   sans dépendre d'aucun service tiers d'e-mail. */
+function sendQuoteWhatsApp(){
+  var d = readQuoteForm();
+  if (!d) return;
+  var base = (typeof WHATSAPP_BOB !== "undefined" && WHATSAPP_BOB) ? WHATSAPP_BOB : "https://wa.me/33612159571";
+  window.open(base + "?text=" + encodeURIComponent(d.body), "_blank");
+  showQuoteSent(d.f, true);
+}
+function sendQuote(){
+  var d = readQuoteForm();
+  if (!d) return;
+  var f = d.f, body = d.body;
+  var err = document.getElementById("q-err");
   var btn = document.getElementById("q-send");
   btn.disabled = true; btn.textContent = "Envoi en cours…";
   var done = function(ok){
     if (ok){
-      document.getElementById("quote-scroll").innerHTML =
-        '<div class="sent-box"><div class="tick">✓</div><h3>Demande envoyée</h3>' +
-        '<p>Merci ' + esc(f.name.split(" ")[0]) + ' — votre concierge Teranga Prestige vous répond sous 30 minutes, 7j/7 de 7 h à minuit (heure de Dakar), au ' + esc(f.phone) + '.</p>' +
-        '<p>Un récapitulatif de votre sélection reste visible dans « Ma demande ».</p></div>';
-      document.getElementById("quote-actions").innerHTML = '<button type="button" class="btn btn-gold" style="flex:1" id="q-back">Retourner à la boutique</button>';
-      document.getElementById("q-back").addEventListener("click", function(){ closeTopSheet(false); });
+      showQuoteSent(f, false);
     } else {
       btn.disabled = false; btn.textContent = "Envoyer ma demande";
-      err.innerHTML = 'L\'envoi direct a échoué. <a href="mailto:' + QUOTE_EMAIL + '?subject=' + encodeURIComponent("Demande de devis — Teranga Prestige") + '&body=' + encodeURIComponent(body) + '" style="color:var(--gold2);font-weight:800">Envoyer via ma messagerie</a> — la demande est déjà remplie.';
+      err.innerHTML = 'L\'envoi direct par e-mail n\'a pas abouti. Votre demande est prête et complète : envoyez-la par <b>WhatsApp</b> (le bouton ci-dessous, devenu doré) ou <a href="mailto:' + QUOTE_EMAIL + '?subject=' + encodeURIComponent("Demande de devis — Teranga Prestige") + '&body=' + encodeURIComponent(body) + '" style="color:var(--gold2);font-weight:800">via votre messagerie</a>.';
       err.classList.add("on");
+      if (err.scrollIntoView) err.scrollIntoView({ block:"center" });
+      var wa = document.getElementById("q-wa");
+      if (wa){ wa.classList.remove("btn-ghost"); wa.classList.add("btn-gold"); }
     }
   };
   var payload = { _subject:"Demande de devis — Boutique Virtuelle Teranga Prestige", _template:"table", message: body, name:f.name, phone:f.phone };
